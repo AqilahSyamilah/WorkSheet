@@ -103,7 +103,7 @@ Home greets the signed-in user using Asia/Kuala_Lumpur time: morning from 05:00 
 
 ## Countdowns (migration pending)
 
-Settings → Countdowns manages titled, date-only reminders, including ended ones. Show on Home is off by default. Home shows only opted-in upcoming countdowns, sorted by target date. Calendar shows the nearest upcoming countdown plus a full upcoming list under +N more; click a countdown for its exact date and Edit. Calendar menu (•••) → Add countdown reuses the Settings form and prefills the selected day.
+Settings → Countdowns manages titled, date-only reminders, including ended ones. Show on Home is off by default. Home shows only opted-in upcoming countdowns, sorted by target date. Calendar shows each upcoming countdown in its own card above the calendar controls, sorted by target date; click a card for its exact date and Edit. Calendar menu (•••) → Add countdown reuses the Settings form and prefills the selected day.
 
 Remaining time always uses today's Asia/Kuala_Lumpur date, independently of the browsed date. Month uses whole calendar months (clamped at month ends), with remaining weeks/days; Week uses weeks/days; Day uses days. Under seven days always uses days. A target is Today for its entire Malaysia date, then Ended, hidden from Home/Calendar and retained in Settings. Open pages update the current date every minute and on window focus.
 

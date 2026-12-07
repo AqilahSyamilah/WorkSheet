@@ -41,28 +41,27 @@ test('private countdown management, Calendar units, Home opt-in, and Malaysia mi
   const home = page.getByRole('region', { name: 'Upcoming countdowns', exact: true });
   await expect(home.locator('.countdown-chip-title')).toHaveText(['Due today', 'Holiday']);
   await page.getByRole('link', { name: 'Calendar', exact: true }).click();
-  const toolbar = page.locator('.countdown-toolbar');
-  await expect(toolbar.locator(':scope > .countdown-chip')).toHaveText('Due todayToday');
-  await toolbar.getByText('+2 more', { exact: true }).click();
-  await expect(toolbar.locator('.countdown-popup .countdown-chip-title')).toHaveText(['Due today', 'Submission', 'Holiday']);
-  await toolbar.getByText('+2 more', { exact: true }).click();
-  await toolbar.locator(':scope > .countdown-chip').click();
+  const toolbar = page.locator('.countdowns-calendar');
+  await expect(toolbar.locator('.countdown-card').first()).toContainText('Due todayToday');
+  await expect(toolbar.locator('.countdown-card-title')).toHaveText(['Due today', 'Submission', 'Holiday']);
+  await expect(toolbar.locator('.countdown-card')).toHaveCount(3);
+  await toolbar.locator('.countdown-card').first().click();
   await expect(dialog).toContainText('Monday, 7 December 2026');
   await dialog.getByRole('button', { name: 'Edit', exact: true }).click();
   await dialog.getByLabel('Title', { exact: true }).fill('Due today renamed');
   await dialog.getByRole('button', { name: 'Save countdown', exact: true }).click();
-  await expect(toolbar.locator(':scope > .countdown-chip')).toContainText('Due today renamed');
+  await expect(toolbar.locator('.countdown-card').first()).toContainText('Due today renamed');
 
   // Advance from 23:59 Malaysia through midnight while the page stays open.
   await page.clock.runFor(60000);
-  await expect(toolbar.locator(':scope > .countdown-chip')).toHaveText('Submission1 month 1 week left');
+  await expect(toolbar.locator('.countdown-card').first()).toContainText('Submission1 month 1 week left');
   await page.getByRole('button', { name: 'Week', exact: true }).click();
-  await expect(toolbar.locator(':scope > .countdown-chip')).toHaveText('Submission5 weeks 3 days left');
+  await expect(toolbar.locator('.countdown-card').first()).toContainText('Submission5 weeks 3 days left');
   await page.getByRole('button', { name: 'Day', exact: true }).click();
-  await expect(toolbar.locator(':scope > .countdown-chip')).toHaveText('Submission38 days left');
+  await expect(toolbar.locator('.countdown-card').first()).toContainText('Submission38 days left');
   await page.getByRole('button', { name: 'Previous day', exact: true }).click();
   await page.getByRole('button', { name: 'Previous day', exact: true }).click();
-  await expect(toolbar.locator(':scope > .countdown-chip')).toHaveText('Submission38 days left');
+  await expect(toolbar.locator('.countdown-card').first()).toContainText('Submission38 days left');
 
   await toolbar.getByLabel('Calendar menu', { exact: true }).click();
   await toolbar.getByRole('button', { name: 'Add countdown', exact: true }).click();
@@ -74,11 +73,12 @@ test('private countdown management, Calendar units, Home opt-in, and Malaysia mi
   await expect(dialog.getByRole('alert')).toContainText('Temporary test save failure');
   await expect(dialog.getByLabel('Title', { exact: true })).toHaveValue('Short wait');
   await dialog.getByRole('button', { name: 'Save countdown', exact: true }).click();
-  await expect(toolbar.locator(':scope > .countdown-chip')).toHaveText('Short wait2 days left');
+  await expect(toolbar.locator('.countdown-card').first()).toContainText('Short wait2 days left');
   for (const mode of ['Month', 'Week', 'Day']) {
     await page.getByRole('button', { name: mode, exact: true }).click();
-    await expect(toolbar.locator(':scope > .countdown-chip')).toHaveText('Short wait2 days left');
+    await expect(toolbar.locator('.countdown-card').first()).toContainText('Short wait2 days left');
   }
+  await page.getByRole('button', { name: 'Month', exact: true }).click();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -107,8 +107,8 @@ test('private countdown management, Calendar units, Home opt-in, and Malaysia mi
   await page.reload();
   await expect(settings.getByRole('heading', { name: 'Upcoming (0)', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Calendar', exact: true }).click();
-  await expect(toolbar.locator(':scope > .countdown-chip')).toHaveCount(0);
-  await expect(toolbar.getByText('+1 more', { exact: true })).toHaveCount(0);
+  await expect(toolbar.locator('.countdown-card').first()).toHaveCount(0);
+  await expect(toolbar.locator('.calendar-countdown-grid')).toHaveCount(0);
   const records = await (await request.get('http://127.0.0.1:54329/__records')).json();
   expect(records.countdowns).toHaveLength(2);
   expect(records.countdowns.every((row: { target_date: string }) => row.target_date < '2026-12-08')).toBe(true);
@@ -127,7 +127,7 @@ test('pending countdown migration leaves existing pages usable', async ({ page, 
   await expect(page.getByText(/Countdowns are not connected yet/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Registered projects', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Calendar', exact: true }).click();
-  await expect(page.locator('.countdown-toolbar > .countdown-chip')).toHaveCount(0);
+  await expect(page.locator('.calendar-countdown-grid .countdown-card')).toHaveCount(0);
   await page.getByLabel('Calendar menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Add countdown', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('202612070004_countdowns.sql');

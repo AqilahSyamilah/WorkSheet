@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
+import NavigationFeedback from './navigation-feedback';
 import Countdowns from './countdowns';
 import RichTextEditor from './rich-text-editor';
 import RichContent from './rich-content';
@@ -27,7 +29,12 @@ function displayColor(color?: string | null) {
   return !color || ['#385b70', '#52636b'].includes(color.toLowerCase()) ? '#a64b35' : color;
 }
 
-export default function WorksheetApp({ view }: { view: View }) {
+export default function WorksheetApp() {
+  const pathname = usePathname();
+  const requestedDate = useSearchParams().get('date');
+  const view: View = pathname === '/calendar' ? 'Calendar' : pathname === '/worksheets' ? 'Worksheets' : pathname === '/settings' ? 'Settings' : 'Home';
+  const routeKey = `${pathname}:${requestedDate || ''}`;
+  const previousRoute = useRef('');
   const [client] = useState(getSupabaseBrowserClient);
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
@@ -69,11 +76,6 @@ export default function WorksheetApp({ view }: { view: View }) {
   const lock = useRef(false);
 
   useEffect(() => {
-    const current = today();
-    const requested = new URLSearchParams(window.location.search).get('date');
-    const valid = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && !Number.isNaN(Date.parse(`${requested}T12:00:00Z`)) && new Date(`${requested}T12:00:00Z`).toISOString().slice(0, 10) === requested;
-    setDate(valid ? requested : current);
-    setAnchor(valid ? requested : current);
     if (!client) { setReady(true); return; }
     let active = true;
     client.auth.getUser().then(({ data, error: authError }) => {
@@ -88,6 +90,22 @@ export default function WorksheetApp({ view }: { view: View }) {
     });
     return () => { active = false; generation.current++; listener.subscription.unsubscribe(); };
   }, [client]);
+
+  useEffect(() => {
+    if (previousRoute.current === routeKey) return;
+    previousRoute.current = routeKey;
+    const valid = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && !Number.isNaN(Date.parse(`${requestedDate}T12:00:00Z`)) && new Date(`${requestedDate}T12:00:00Z`).toISOString().slice(0, 10) === requestedDate;
+    const day = valid ? requestedDate : today();
+    setDate(day); setAnchor(day);
+    setMode(defaultView); setAllTime(period === 'all');
+    setQuery(''); setProjectFilter(''); setFrom(''); setTo('');
+    setSearchOpen(false); setDetailsOpen(false); setHistory('');
+    setActiveSection(null); setEditor(null); cancelSelection();
+    setNotice('');
+    // Tab-local controls reset on navigation. Authentication and saved records
+    // stay in this shared layout, so changing tabs never opens the app again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeKey, requestedDate, defaultView, period]);
 
   async function load(owner: string) {
     if (!client) return;
@@ -261,18 +279,20 @@ export default function WorksheetApp({ view }: { view: View }) {
   const name = greetingName(user.user_metadata, user.email);
   const greeting = `${timeGreeting(clock || new Date())}${name ? ', ' + name : ''}.`;
 
-  return <div className={`layout view-${view.toLowerCase()}`}><a className="skip-link" href="#main-content">Skip to content</a><aside className="app-sidebar"><Link href="/" className="brand"><span className="brand-mark"><Icon name="leaf" /></span>Worksheet<span className="brand-dot">.</span></Link><div className="nav-caption">YOUR LITTLE WORKSPACE</div><nav aria-label="Main navigation">{(Object.keys(paths) as View[]).map(name => <Link key={name} href={paths[name]} className={view === name ? 'active' : ''} aria-current={view === name ? 'page' : undefined}><Icon name={name} /><span>{name}</span><span className="nav-index" aria-hidden="true">{sectionNumbers[name]}</span></Link>)}</nav><div className="sidebar-note"><span className="note-spark" aria-hidden="true">✳</span><p>Little by little<br /><em>is still progress.</em></p><small>A little record of the work you do.</small></div><div className="sidebar-footer"><Icon name="lock" /><span>Just for you</span></div></aside><div className="wrap"><header className="row app-header"><span className="breadcrumb">Personal work log <span aria-hidden="true">/</span> <strong>{view}</strong></span><div className="header-actions"><span className="private-badge"><span /> Private workspace</span><button disabled={busy} onClick={() => mutate(async () => { const { error: signOutError } = await client.auth.signOut(); if (signOutError) throw signOutError; setRecords(emptyRecords()); setUser(null); }, 'Signed out.', false)}><Icon name="logout" />Sign out</button></div></header>
-    <main id="main-content"><div className="page-heading"><div><p className="eyebrow"><span aria-hidden="true">{sectionNumbers[view]} / </span>{view === 'Home' ? 'YOUR WORK DASHBOARD' : 'YOUR ' + view.toUpperCase()}</p><h1 className="page-title">{view === 'Home' ? greeting : view}</h1><p className="page-intro">{introductions[view]}</p></div><div className="today-stamp"><span>{dateLabel(current, { month: 'short' })}</span><strong>{Number(current.slice(-2))}</strong><span>{dateLabel(current, { weekday: 'long' })}</span></div></div><div aria-live="polite">{notice && <p className="notice" role="status">{notice}</p>}</div>{error && <div className="error" role="alert"><p>{error}</p>{!loaded && <button disabled={busy} onClick={() => mutate(async () => {}, 'Saved data reloaded.')}>Reload saved data</button>}</div>}
+  return <div className={`layout view-${view.toLowerCase()}`}><a className="skip-link" href="#main-content">Skip to content</a><aside className="app-sidebar"><Link href="/" className="brand"><span className="brand-mark"><Icon name="leaf" /></span>Worksheet<span className="brand-dot">.</span></Link><div className="nav-caption">YOUR LITTLE WORKSPACE</div><nav aria-label="Main navigation">{(Object.keys(paths) as View[]).map(name => <Link key={name} href={paths[name]} className={view === name ? 'active' : ''} aria-current={view === name ? 'page' : undefined}><Icon name={name} /><span>{name}</span><span className="nav-index" aria-hidden="true">{sectionNumbers[name]}</span><NavigationFeedback /></Link>)}</nav><div className="sidebar-note"><span className="note-spark" aria-hidden="true">✳</span><p>Little by little<br /><em>is still progress.</em></p><small>A little record of the work you do.</small></div><div className="sidebar-footer"><Icon name="lock" /><span>Just for you</span></div></aside><div className="wrap"><header className="row app-header"><span className="breadcrumb">Personal work log <span aria-hidden="true">/</span> <strong>{view}</strong></span><div className="header-actions"><span className="private-badge"><span /> Private workspace</span><button disabled={busy} onClick={() => mutate(async () => { const { error: signOutError } = await client.auth.signOut(); if (signOutError) throw signOutError; setRecords(emptyRecords()); setUser(null); }, 'Signed out.', false)}><Icon name="logout" />Sign out</button></div></header>
+    <main key={routeKey} id="main-content" data-page-ready={loaded}><div className="page-heading"><div><p className="eyebrow"><span aria-hidden="true">{sectionNumbers[view]} / </span>{view === 'Home' ? 'YOUR WORK DASHBOARD' : 'YOUR ' + view.toUpperCase()}</p><h1 className="page-title">{view === 'Home' ? greeting : view}</h1><p className="page-intro">{introductions[view]}</p></div><div className="today-stamp"><span>{dateLabel(current, { month: 'short' })}</span><strong>{Number(current.slice(-2))}</strong><span>{dateLabel(current, { weekday: 'long' })}</span></div></div><div aria-live="polite">{notice && <p className="notice" role="status">{notice}</p>}</div>{error && <div className="error" role="alert"><p>{error}</p>{!loaded && <button disabled={busy} onClick={() => mutate(async () => {}, 'Saved data reloaded.')}>Reload saved data</button>}</div>}
     {!loaded ? <p role="status">{error ? 'Saved data is unavailable.' : 'Loading your saved work…'}</p> : <>
       {view === 'Home' && <><section className="hero"><div className="hero-copy"><span className="hero-label"><span aria-hidden="true">✳</span> A FRESH LITTLE START</span><h2>Small steps.<br /><em>A clearer picture.</em></h2><p>What I did at work, before I forget what I did at work.</p><Link className="button primary" href={`/worksheets?date=${current}`}>Log today’s work <Icon name="arrow" /></Link></div><GardenArt /><span className="hero-date">{dateLabel(current, { weekday: 'long', day: 'numeric', month: 'long' })}</span></section><Countdowns view="Home" key={user.id} client={client} owner={user.id} current={current} selectedDate={date} mode={mode} /><div className="stats">{[[loggedSheets.filter(s => s.work_date >= monday(current) && s.work_date <= shift(monday(current), 6)).length, 'Days logged this week'], [loggedSheets.filter(s => s.work_date.startsWith(current.slice(0, 7))).length, 'Days logged this month'], [records.projects.length, 'Registered projects']].map(([count, label]) => <div className="card" key={label}><div className="count">{count}</div><span className="muted">{label}</span></div>)}</div><div className={`cols dashboard-grid ${detailsOpen ? 'has-details' : ''}`}><div className={`calendar-panel ${detailsOpen ? 'details-open' : ''}`}>{calendar()}{detailsOpen && dayPreview(date, true)}</div><section className="card project-breakdown"><p className="eyebrow">THE BIGGER PICTURE</p><h2>Work by project</h2><p className="muted">{allTime ? 'All time' : dateLabel(anchor, { month: 'long', year: 'numeric' })} · Share of logged updates</p><label className="check"><input type="checkbox" checked={allTime} onChange={e => setAllTime(e.target.checked)} /> All time</label>{shares.shares.map(share => <div className="share" key={share.id}><div className="row">{tag(share.id)}<span>{share.percent.toFixed(1)}%</span></div><div className="share-track"><div style={{ width: `${share.percent}%`, backgroundColor: displayColor(records.projects.find(p => p.id === share.id)?.color) }} /></div></div>)}<small>{shares.total ? `${shares.total} logged updates` : 'No work updates in this period.'}</small></section></div><section className="card recent-worksheets"><p className="eyebrow">PICK UP THE THREAD</p><h2>Recent worksheets</h2>{[...records.worksheets].sort((a, b) => b.work_date.localeCompare(a.work_date)).slice(0, 3).map(s => summary(s))}{!records.worksheets.length && <p className="muted">Your first worksheet starts with a work update.</p>}</section></>}
       {view === 'Calendar' && <>
-        <div className="row sub calendar-toolbar"><div className="row view-switcher" aria-label="Calendar view">{(['Month', 'Week', 'Day'] as Mode[]).map(value => <button key={value} aria-pressed={mode === value} className={mode === value ? 'active-mode' : ''} onClick={() => { setMode(value); setAnchor(date); setDetailsOpen(false); }}>{value}</button>)}</div><div className="row calendar-tools"><Countdowns view="Calendar" key={user.id} client={client} owner={user.id} current={current} selectedDate={date} mode={mode} /><button aria-expanded={searchOpen} aria-controls="calendar-search" onClick={() => setSearchOpen(!searchOpen)}>Search logs</button><button onClick={() => { setDate(today()); setAnchor(today()); setDetailsOpen(false); }}>Today</button></div></div>
+        <Countdowns view="Calendar" key={user.id} client={client} owner={user.id} current={current} selectedDate={date} mode={mode} />
+        <div className="row sub calendar-toolbar"><div className="row view-switcher" aria-label="Calendar view">{(['Month', 'Week', 'Day'] as Mode[]).map(value => <button key={value} aria-pressed={mode === value} className={mode === value ? 'active-mode' : ''} onClick={() => { setMode(value); setAnchor(date); setDetailsOpen(false); }}>{value}</button>)}</div><div className="row calendar-tools"><button aria-expanded={searchOpen} aria-controls="calendar-search" onClick={() => setSearchOpen(!searchOpen)}>Search logs</button><button onClick={() => { setDate(today()); setAnchor(today()); setDetailsOpen(false); }}>Today</button></div></div>
         {searchOpen && <section className="card search-card" id="calendar-search"><h2>Search logs</h2><div className="filters"><label>Keyword<input autoFocus type="search" value={query} placeholder="Find something you worked on" onChange={e => setQuery(e.target.value)} /></label><label>Project<select value={projectFilter} onChange={e => setProjectFilter(e.target.value)}><option value="">All projects</option>{records.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>From<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label><label>To<input type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} /></label></div>
           <div aria-live="polite">{from && to && from > to ? <p role="alert">Choose an end date on or after the start date.</p> : <><h3>{results.length} matching worksheets</h3>{results.map(s => summary(s, projectFilter))}{!results.length && <p className="muted">No matching logs. Try another keyword or date range.</p>}</>}{searchActive && <button onClick={() => { setQuery(''); setProjectFilter(''); setFrom(''); setTo(''); }}>Clear search</button>}</div>
         </section>}
-        {mode === 'Day' ? <><div className="row sub"><button onClick={() => changePeriod(-1)}>Previous day</button><button onClick={() => changePeriod(1)}>Next day</button></div>{dayPreview(date)}</> : mode === 'Week' ?
+        <div className="calendar-view-content" key={mode}>{mode === 'Day' ? <><div className="row sub"><button onClick={() => changePeriod(-1)}>Previous day</button><button onClick={() => changePeriod(1)}>Next day</button></div>{dayPreview(date)}</> : mode === 'Week' ?
           <div className="cols week-layout"><section className="card"><h2>Worksheets this week</h2><p className="muted">{dateLabel(monday(date))} – {dateLabel(shift(monday(date), 6))}</p>{records.worksheets.filter(s => s.work_date >= monday(date) && s.work_date <= shift(monday(date), 6)).sort((a, b) => a.work_date.localeCompare(b.work_date)).map(s => summary(s))}{!records.worksheets.some(s => s.work_date >= monday(date) && s.work_date <= shift(monday(date), 6)) && <p className="muted">Nothing logged this week.</p>}</section>{calendar(true, true)}</div> :
           <div className={`calendar-panel ${detailsOpen ? 'details-open' : ''}`}>{calendar()}{detailsOpen && dayPreview(date, true)}</div>}
+        </div>
       </>}
       {view === 'Worksheets' && <>
         <div className="row sub date-toolbar"><label>Worksheet date<input type="date" value={date} required disabled={busy || !!editor} onChange={e => { if (e.target.value) { pick(e.target.value); setAnchor(e.target.value); } }} /></label><button disabled={busy || !!editor} onClick={() => { pick(today()); setAnchor(today()); }}>Today</button></div>

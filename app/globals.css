@@ -44,7 +44,7 @@ small, .muted, .optional { color: var(--muted); }
 .skip-link { position: fixed; left: 16px; top: -80px; z-index: 100; background: var(--surface); padding: 12px 20px; border-radius: 12px; }
 .skip-link:focus { top: 16px; }
 .layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
-.app-sidebar { position: sticky; top: 0; height: 100dvh; background: var(--sidebar); color: #f5f3df; padding: 32px 19px 24px; display: flex; flex-direction: column; overflow-y: auto; }
+.app-sidebar { position: sticky; top: 0; height: 100dvh; background: var(--sidebar) url('/img/sidebar-background.png') center bottom / cover no-repeat; color: #f5f3df; padding: 32px 19px 24px; display: flex; flex-direction: column; overflow-y: auto; }
 .brand { display: flex; align-items: center; color: #fffdee; text-decoration: none; gap: 10px; margin-bottom: 55px; font-family: Georgia, serif; font-size: 25px; letter-spacing: -.8px; }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 38px; border-radius: 12px 12px 12px 3px; background: #dce7ad; color: #334d34; transform: rotate(-5deg); }
 .brand-mark .icon { width: 23px; height: 23px; }
@@ -442,4 +442,42 @@ footer .icon { width: 14px; height: 14px; }
  .countdown-popup { position: fixed; top: auto; right: 16px; left: 16px; width: auto; max-height: 50dvh; }
  .countdown-dialog { padding: 22px; }
  .countdown-settings > .row { flex-wrap: wrap; gap: 12px; }
+}
+
+/* A brief handoff between tabs, with no delay added to navigation. */
+nav a { position: relative; }
+.nav-feedback { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0; transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.nav-feedback.is-pending { opacity: .65; transform: scaleX(1); }
+@keyframes page-settle { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes tab-arrive { from { opacity: .5; transform: translateY(3px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  #main-content { transition: opacity 140ms ease, transform 140ms ease; }
+  .layout:has(nav .nav-feedback.is-pending) #main-content { opacity: .5; transform: translateY(-4px); }
+  #main-content[data-page-ready="true"] { animation: page-settle 360ms cubic-bezier(.22, 1, .36, 1) backwards; }
+  .calendar-view-content { animation: page-settle 260ms cubic-bezier(.22, 1, .36, 1) backwards; }
+  nav a .icon { transition: transform 200ms ease, opacity 200ms ease; }
+  nav a:hover .icon { transform: translateY(-2px) rotate(-4deg); }
+  nav a.active .icon { animation: tab-arrive 300ms cubic-bezier(.22, 1, .36, 1) both; }
+  .nav-feedback { transition: opacity 120ms ease, transform 400ms cubic-bezier(.22, 1, .36, 1); }
+}
+
+/* One quiet, equal-width card per upcoming date above the Calendar. */
+.view-calendar .page-heading { margin-bottom: 24px; }
+.countdown-calendar-heading { margin-bottom: 8px; }
+.countdown-calendar-heading h2 { margin: 0; font-size: 1rem; color: var(--muted); }
+.countdown-calendar-heading > details { margin-left: auto; }
+.calendar-countdown-grid { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.calendar-countdown-grid > li { min-width: 0; }
+.countdown-card { width: 100%; height: 100%; min-height: 128px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; text-align: left; padding: 16px; border-radius: 18px; border-color: #d7dfbf; background: #eaf0dd; }
+.calendar-countdown-grid > li:nth-child(3n + 2) .countdown-card { background: #f6edcf; border-color: #e7dbb8; }
+.calendar-countdown-grid > li:nth-child(3n) .countdown-card { background: #f1e2dc; border-color: #e3d2ca; }
+.countdown-card-title { font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.countdown-card-time { display: block; color: #3e583b; }
+.countdown-card-primary { display: block; font-size: 1.65rem; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.countdown-card-remainder { display: block; margin-top: 5px; font-size: .8rem; font-weight: 450; color: #627055; line-height: 1.4; }
+.countdown-card-date { margin-top: auto; color: #69705e; font-size: .75rem; font-weight: 400; }
+.countdown-card:hover { border-color: #94a37a; box-shadow: 0 5px 14px #29372c0d; }
+@media (prefers-reduced-motion: no-preference) {
+ .countdown-card:hover { transform: translateY(-2px); }
+ .calendar-countdown-grid { animation: arrive 280ms ease-out backwards; }
 }
