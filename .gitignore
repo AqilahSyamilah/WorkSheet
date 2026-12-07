@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env
+.env.local
+.vercel
+npm-debug.log*
+.tools/
+.env.*
+*.tsbuildinfo
+test-results/
+playwright-report/

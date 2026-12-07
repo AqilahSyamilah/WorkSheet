@@ -1,0 +1,500 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Worksheet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#172e25;font:16px system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button,input,select,textarea{border:1px solid #cbd7ce;border-radius:9px;background:white;color:inherit;padding:10px 13px}button:hover{background:#e4efe5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #598f72;outline-offset:2px}.layout{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:100vh}aside{background:#142e25;color:#ebf6ed;padding:30px 19px}.brand{font: bold 30px Georgia;margin:0 8px 34px}nav{display:grid;gap:7px}nav button{background:transparent;color:inherit;border:0;text-align:left}nav button:hover,nav .active{background:#305343}.wrap{width:min(1240px,100%);margin:auto;padding:24px 36px 44px;align-self:start}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:24px}.primary{background:#216040;color:white;border-color:#216040;font-weight:650}.primary:hover{background:#17472e}.hero{background:#dcecdf;border-radius:18px;padding:30px;margin-bottom:20px}h1,h2{font-family:Georgia,serif;margin:0 0 12px}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:25px}p{margin:0 0 12px}.muted,small{color:#50675b}.cols{display:grid;grid-template-columns:1.65fr 1fr;gap:18px}.card{background:#fff;border:1px solid #dce5dd;border-radius:15px;padding:21px;margin-bottom:16px}.line{border-top:1px solid #e4ebe5;padding:14px 0}.line:last-child{padding-bottom:0}.link{border:0;background:transparent;text-align:left;padding:4px 0;font-weight:650}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.grid button{min-height:68px;padding:6px;text-align:left;align-content:start;overflow-wrap:anywhere}.grid .selected,.active-mode{background:#d7ebda;border-color:#6e9c78}.grid small{display:block;margin-top:4px;font-size:12px}.dayname{text-align:center;padding:9px 0;font-size:13px}.pill{display:inline-block;border-radius:20px;background:#e5efe7;padding:4px 9px;font-size:13px;margin:3px 5px 3px 0}textarea{width:100%;min-height:70px;resize:vertical}label{display:block;font-weight:650;margin:0 0 12px}label input,label select,label textarea{display:block;margin-top:6px}fieldset{border:1px solid #dbe5dd;border-radius:12px;margin:0 0 14px;padding:14px}form .row{justify-content:flex-start}.text{white-space:pre-wrap;overflow-wrap:anywhere}.stack{display:grid;gap:8px}.count{font: bold 27px Georgia}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stats .card{padding:15px}.sub{margin-bottom:22px}.toast{margin-left:10px}.filters{display:flex;gap:12px;flex-wrap:wrap}.filters input,.filters select{max-width:100%}@media(max-width:800px){.layout{display:block}aside{padding:14px}.brand{margin:0 0 8px;font-size:24px}nav{display:flex;flex-wrap:wrap;gap:4px}.wrap{padding:18px}.cols{grid-template-columns:1fr}.grid button{min-height:53px}}@media(max-width:450px){.wrap{padding:10px}.card,.hero{padding:13px}.grid small{font-size:10px}.stats{gap:5px}}
+
+:root{--page:#f4f3ef;--surface:#fffefa;--text:#263239;--muted:#4f5e66;--sidebar:#e7ebed;--active:#d4dfe5;--accent:#36576b;--border:#93a1a8;--line:#dce1e2}
+body{background:var(--page);color:var(--text);font:16px/1.45 "Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{background:var(--surface);border-color:var(--border);padding:8px 11px}
+button:hover{background:#e8eef1}
+:where(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.layout{grid-template-columns:174px minmax(0,1fr)}
+aside{background:var(--sidebar);color:var(--text);padding:23px 12px}
+.brand,h1,h2,.count{font-family:inherit}
+.brand{font-size:19px;margin:0 8px 20px}
+nav button:hover,nav .active{background:var(--active)}
+nav .active{font-weight:650}
+.wrap{padding:22px clamp(14px,3vw,34px) 36px}
+header{margin-bottom:17px}
+h1{font-size:26px}h2{font-size:19px}.count{font-size:23px}
+.hero{background:var(--sidebar);padding:20px;border-radius:10px}
+.card{background:var(--surface);border-color:var(--line);border-radius:10px;padding:17px}
+.muted,small{color:var(--muted)}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover{background:#294555}
+.grid .selected,.active-mode{background:var(--active);border-color:var(--accent)}
+.pill{background:#e8eef1}
+.line,fieldset{border-color:var(--line)}
+.worksheets{align-items:start;grid-template-columns:minmax(0,2fr) minmax(230px,1fr)}
+.log-heading h2,.log-heading label{margin:0}
+.log-heading{padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.log-heading input{margin:0}
+.log-actions{justify-content:space-between!important}
+.optional{font-size:14px;font-weight:400;color:var(--muted)}
+.priorities summary{cursor:pointer;color:var(--muted)}
+.priorities label{margin:12px 0 0}
+#saved:not(:empty){display:block;margin:10px 0 0}
+@media(max-width:800px){.brand{margin-bottom:8px}.worksheets{grid-template-columns:1fr}}
+
+.page-title{background:var(--sidebar);padding:16px 20px;border-radius:10px;margin-bottom:18px}
+.project-name{border:0;background:transparent;font-weight:400;color:var(--accent);padding:5px 8px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.calendar-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);transition:grid-template-columns 260ms ease}
+.calendar-panel.details-open{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.detail-slot{min-width:0;overflow:hidden;opacity:0;transform:translateX(12px);transition:opacity 200ms ease,transform 260ms ease}
+.details-open .detail-slot{opacity:1;transform:translateX(0)}
+.detail-slot>.card{margin-left:16px}
+.detail-heading h2{margin:0}
+button{transition:background-color 150ms ease,border-color 150ms ease}
+@media(max-width:800px){.calendar-panel,.calendar-panel.details-open{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,0fr);transition:grid-template-rows 260ms ease}.calendar-panel.details-open{grid-template-rows:auto minmax(0,1fr)}.detail-slot>.card{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.calendar-panel,.detail-slot,button{transition:none}.detail-slot{transform:none}}
+input,textarea,select{font-weight:400}
+input::placeholder,textarea::placeholder{font-weight:400}
+.log-meta{margin-bottom:12px}
+.log-meta .pill{margin-left:8px}
+.supplement-value{margin:12px 0 0}
+#saved:empty{display:none}
+
+.worksheet-section{position:relative;min-height:61px}
+.worksheet-section summary{min-height:27px;padding-right:120px}
+.worksheet-section .section-action{position:absolute;right:14px;top:10px}
+.worksheet-section .log-meta{margin-top:14px}
+#supplement{margin-top:12px}
+#supplement .row{margin-top:8px;justify-content:flex-end}
+.worksheet-calendar .grid button{min-height:39px;text-align:center;padding:3px;position:relative}
+.worksheet-calendar .dayname{font-size:11px}
+@media(max-width:960px){.worksheets{grid-template-columns:1fr}}
+
+.project-tag{display:inline-block;padding:2px 7px;border-radius:5px;background:var(--project-tint);color:var(--project-ink);font-size:13px;font-weight:500;max-width:100%;overflow-wrap:anywhere}
+.project-name .project-tag{font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.calendar-projects{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.calendar-projects .project-tag{font-size:11px;padding:1px 4px}
+.worksheet-calendar .calendar-projects{justify-content:center}
+.project-dot{display:inline-block;border-radius:50%;width:6px;height:6px;background:var(--project-ink)}
+
+.week-layout{align-items:start;grid-template-columns:minmax(0,2fr) minmax(260px,1fr)}
+.week-picker .grid button{min-height:40px;padding:3px;text-align:center}
+.week-picker .calendar-projects{justify-content:center}
+.week-picker .dayname{font-size:12px}
+.week-picker .in-week{background:#e6edf0;border-color:#a4b7c2}
+.week-picker .in-week.selected{background:var(--active);border-color:var(--accent)}
+@media(max-width:800px){.week-layout{grid-template-columns:1fr}}
+
+.supplement-list{list-style:none;margin:10px 0 0;padding:0}
+.supplement-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0}
+.supplement-list li+li{border-top:1px solid var(--line)}
+.item-actions{display:flex;flex-shrink:0;gap:4px}
+.item-actions button{display:grid;place-items:center;width:34px;height:34px;padding:5px;background:transparent;border-color:transparent;color:var(--muted)}
+.item-actions button:hover{background:#e8eef1;color:var(--accent)}
+.item-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-calendar{align-items:start;grid-template-columns:minmax(0,2fr) minmax(225px,1fr)}
+.productivity ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:12px}
+.productivity li{min-width:0}
+.share-track{height:7px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:5px}
+.share-track>div{height:100%;background:var(--project-ink);border-radius:8px}
+#preferences-status:empty{display:none}
+#preferences-status:not(:empty){margin-top:8px}
+@media(max-width:950px){.dashboard-calendar{grid-template-columns:1fr}}
+
+</style><div class="layout"><aside><div class="brand">Worksheet</div><nav aria-label="Main navigation" id="nav"></nav></aside><div class="wrap"><header><span class="muted">Personal work log · Demo</span></header><main id="app"></main></div></div>
+<script>
+const demoDay='2026-12-04';
+const seed={projects:['General Work','Olist','PREFCHEM'],notes:{
+'2026-11-30':{updates:[{project:'Olist',text:'Tested chatbot responses against retail questions.'}],next:''},
+'2026-12-01':{updates:[{project:'PREFCHEM',text:'Reviewed Actual and Budget source files for data ingestion.'}],next:''},
+'2026-12-02':{updates:[{project:'PREFCHEM',text:'Validated Bronze ingestion and checked for duplicates.'}],next:''},
+'2026-12-03':{updates:[{project:'PREFCHEM',text:'Updated Budget transformations and checked category mapping.'}],next:'Continue reconciliation against the source workbook.'},
+'2026-12-04':{priorities:'Review project progress',updates:[{project:'General Work',text:'Reviewed earlier logbook entries before the update from the project manager.'}],next:'Write down any follow-up questions.'}
+}};
+let state=structuredClone(seed);
+try{const saved=localStorage.getItem('worksheet-mockup-v1');if(saved)state=JSON.parse(saved)}catch{}
+let page='Worksheets', selected=demoDay, anchor=demoDay, mode='Month', projectFilter='', storageAvailable=true;
+mode=state.settings?.calendarView || mode;
+let calendarSearch=false;
+const searchFilters={query:'',filterProject:'',from:'',to:''};
+const nav=document.querySelector('#nav'),app=document.querySelector('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=s=>new Date(s+'T12:00:00Z');
+const key=d=>d.toISOString().slice(0,10);
+const label=(s,opts={weekday:'short',day:'numeric',month:'short',year:'numeric'})=>dt(s).toLocaleDateString('en-GB',{...opts,timeZone:'UTC'});
+function shift(s,n){const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return key(d)}
+function monday(s){return shift(s,-((dt(s).getUTCDay()+6)%7))}
+function save(){try{localStorage.setItem('worksheet-mockup-v1',JSON.stringify(state))}catch{storageAvailable=false}}
+let worksheetMode='view', returnDay=demoDay, supplementEditor='', worksheetMonth=demoDay;
+const hasDailyLog = day => Boolean(state.notes[day]?.updates.length);
+let supplementIndex=-1;
+function supplementItems(value){
+  return (value || '').split(/\r?\n/).map(item=>item.trim()).filter(Boolean);
+}
+function renderSupplementItems(value,name,title){
+  const items=supplementItems(value);
+  if(!items.length)return '<p class="muted supplement-value">Nothing added yet.</p>';
+  const pencil='<path d="M4 16l1-4L15 2l3 3L8 15zM13 4l3 3"/>';
+  const trash='<path d="M3 5h14M7 5V3h6v2M5 5l1 12h8l1-12M8 8v6m4-6v6"/>';
+  return '<ul class="supplement-list">'+items.map((item,index)=>
+    '<li><span class="text">'+esc(item)+'</span><div class="item-actions">'+
+    [['edit',pencil,'Edit'],['delete',trash,'Delete']].map(([action,icon,label])=>
+      '<button type="button" data-item-action="'+action+'" data-item-section="'+name+'" data-item-index="'+index+
+      '" aria-label="'+label+' '+title.toLowerCase()+' item '+(index+1)+'" title="'+label+
+      '"><svg viewBox="0 0 20 20" aria-hidden="true">'+icon+'</svg></button>').join('')+'</div></li>').join('')+'</ul>';
+}
+function focusSupplement(name){
+  const action=document.querySelector('[data-supplement="'+name+'"]');
+  action.nextElementSibling.open=true;
+  action.focus();
+}
+function openDay(day, focus=false){
+
+  supplementEditor='';
+  worksheetMonth=day;
+  selected=day;
+  page='Worksheets';
+  worksheetMode='view';
+  render();
+  if(focus)document.querySelector('#log-heading').focus();
+}
+function startLog(mode, day){
+  returnDay=selected;
+  supplementEditor='';
+  worksheetMode=mode;
+  selected=day;
+  render();
+  document.querySelector('#log-heading').focus();
+}
+function options(value='',all=false){return (all?'<option value="">All projects</option>':'')+state.projects.map(p=>'<option '+(p===value?'selected':'')+'>'+esc(p)+'</option>').join('')}
+function notesList(days, filter='', query='', compact=false){return days.map(day=>{
+const note=state.notes[day], updates=note.updates.filter(u=>!filter||u.project===filter);
+const summary=[...updates.map(u=>u.project+' — '+u.text),...(!compact?[note.priorities,note.next]:[])].filter(Boolean).join(' · ');
+return '<div class="line"><button class="link" data-open="'+day+'">'+label(day)+'</button><div class="text muted">'+esc(summary)+'</div></div>';
+}).join('')||'<p class="muted">No matching notes.</p>'}
+const projectPalette=[
+  ['#e1ebf0','#385b70'], // Slate blue
+  ['#e5ecde','#4b6540'], // Sage
+  ['#f1e6d7','#795430'], // Sand
+  ['#eee5ee','#704f70'], // Mauve
+  ['#dcece8','#35675f'], // Teal
+  ['#f2e2df','#824e48']  // Clay
+];
+function projectStyle(project){
+  const index=state.projects.indexOf(project);
+  const hue=Math.round(((index-6)*137.508+204)%360);
+  const [tint,ink]=projectPalette[index] || (index<0 ? projectPalette[0] :
+    ['hsl('+hue+' 26% 91%)','hsl('+hue+' 31% 30%)']);
+  return '--project-tint:'+tint+';--project-ink:'+ink;
+}
+function projectTag(project){
+  return '<span class="project-tag" style="'+projectStyle(project)+'">'+esc(project)+'</span>';
+}
+function calendar(compact=false, month=anchor){
+const worksheetCalendar=page==='Worksheets';
+const weekPicker=page==='Calendar' && mode==='Week';
+const weekStart=weekPicker?monday(selected):'';
+const weekEnd=weekPicker?shift(weekStart,6):'';
+const first=month.slice(0,7)+'-01',d=dt(first),start=mode==='Week'&&!compact?monday(anchor):monday(first);
+const days=mode==='Week'&&!compact?7:Math.ceil((((d.getUTCDay()+6)%7)+new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate())/7)*7;
+return '<div class="card"><div class="row"><h2>'+ (mode==='Week'&&!compact?label(start,{day:'numeric',month:'short'})+' – '+label(shift(start,6)):label(first,{month:'long',year:'numeric'}))+'</h2><div><button data-step="-1" aria-label="Previous period">‹</button> <button data-step="1" aria-label="Next period">›</button></div></div><div class="grid">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<span class="dayname">'+x+'</span>').join('')+Array.from({length:days},(_,i)=>{
+const day=shift(start,i), note=state.notes[day], projects=note?[...new Set(note.updates.map(u=>u.project))]:[];
+return '<button data-pick="'+day+'" class="'+[selected===day?'selected':'',weekPicker&&day>=weekStart&&day<=weekEnd?'in-week':''].filter(Boolean).join(' ')+'" aria-label="'+label(day)+(projects.length?', '+esc(projects.join(', ')):'')+(worksheetCalendar?(hasDailyLog(day)?', saved log':', add log'):'')+'" '+(!worksheetCalendar&&(page==='Home'||mode==='Month')?'aria-expanded="false" ':'')+' '+(selected===day?'aria-current="date"':'')+'>'+Number(day.slice(-2))+(projects.length?'<span class="calendar-projects" aria-hidden="true">'+projects.map(p=>worksheetCalendar||weekPicker?'<span class="project-dot" style="'+projectStyle(p)+'" title="'+esc(p)+'"></span>':projectTag(p)).join('')+'</span>':(!worksheetCalendar&&note?'<small>Note</small>':''))+'</button>'
+}).join('')+'</div></div>'}
+function preview(dismissible=false){const note=state.notes[selected];return '<div class="card"><div class="row detail-heading"><h2 id="detail-title">'+label(selected)+'</h2>'+(dismissible?'<button type="button" data-close-details aria-label="Close daily details">Close</button>':'')+'</div>'+(note?note.updates.map(u=>'<div class="line">'+projectTag(u.project)+'<p class="text">'+esc(u.text)+'</p></div>').join('')+(note.next?'<div class="line"><strong>Next up</strong><p class="text">'+esc(note.next)+'</p></div>':''):'<p class="muted">Nothing logged for this date yet.</p>')+'<button class="primary" data-open="'+selected+'">'+(note?'Open note':'View day')+'</button></div>'}
+function productivity(){
+  const month=anchor.slice(0,7);
+  const allTime=state.settings?.productivityPeriod==='all';
+  const totals=new Map();
+  let total=0;
+  for(const [day,note] of Object.entries(state.notes)){
+    if(!allTime && !day.startsWith(month))continue;
+    for(const update of note.updates){
+      if(!update.text.trim())continue;
+      totals.set(update.project,(totals.get(update.project)||0)+1);
+      total++;
+    }
+  }
+  const rows=[...totals].sort((a,b)=>b[1]-a[1]).map(([project,count])=>{
+    const percent=100*count/total;
+    return '<li style="'+projectStyle(project)+'"><div class="row">'+projectTag(project)+'<span>'+Math.round(percent)+'%</span></div><div class="share-track" aria-hidden="true"><div style="width:'+percent+'%"></div></div></li>';
+  }).join('');
+  const period=allTime?'All time':label(month+'-01',{month:'long',year:'numeric'});
+  return '<section class="card productivity"><h2>Productivity</h2><p class="muted">'+period+' · Share of logged work updates</p>'+
+    (total?'<ul>'+rows+'</ul><small>'+total+(total===1?' work update':' work updates')+'</small>':'<p>No work updates in this period.</p>')+'</section>';
+}
+function weekView(days){
+  const start=monday(selected), end=shift(start,6);
+  const weekNotes=days.filter(day=>day>=start&&day<=end).reverse();
+  return '<div class="cols week-layout"><section class="card"><h2>Notes this week</h2>'+
+    notesList(weekNotes)+'</section><section class="week-picker" aria-label="Select a week">'+
+    calendar(true)+'</section></div>';
+}
+function renderWorksheetCalendar(){return calendar(true,worksheetMonth)}
+function calendarPanel(compact=false){
+  return '<div class="calendar-panel" data-calendar-panel>'+calendar(compact)+'<div class="detail-slot" role="region" aria-labelledby="detail-title" inert></div></div>';
+}
+function closeDetails(){
+  const panel=app.querySelector('[data-calendar-panel]');
+  if(!panel?.classList.contains('details-open'))return;
+  const slot=panel.querySelector('.detail-slot');
+  panel.querySelector('[data-pick][aria-current]')?.focus({preventScroll:true});
+  slot.inert=true;
+  panel.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
+  panel.classList.remove('details-open');
+}
+function showDetails(button){
+  const panel=button.closest('[data-calendar-panel]');
+  const slot=panel.querySelector('.detail-slot');
+  for(const day of panel.querySelectorAll('[data-pick]')){
+    day.classList.toggle('selected',day===button);
+    day.toggleAttribute('aria-current',day===button);
+    if(day===button)day.setAttribute('aria-current','date');
+    day.setAttribute('aria-expanded',String(day===button));
+  }
+  slot.innerHTML=preview(true);
+  slot.inert=false;
+  panel.classList.add('details-open');
+  slot.querySelector('[data-close-details]').focus({preventScroll:true});
+  if(matchMedia('(max-width: 800px)').matches)slot.scrollIntoView({block:'nearest'});
+}
+function updateRow(u={project:'General Work',text:''}){return '<fieldset><label>Project<select name="project">'+options(u.project)+'</select></label><label>Work update<textarea name="update" placeholder="What did you do?">'+esc(u.text)+'</textarea></label><button type="button" data-remove>Remove update</button></fieldset>'}
+function render(){
+nav.innerHTML=['Home','Calendar','Worksheets','Settings'].map(p=>'<button data-go="'+p+'" '+(page===p?'class="active" aria-current="page"':'')+'>'+p+'</button>').join('');
+const days=Object.keys(state.notes).sort().reverse();
+if(page==='Home'){
+const week=monday(demoDay), weekly=days.filter(d=>d>=week&&d<=shift(week,6)), month=days.filter(d=>d.startsWith(demoDay.slice(0,7)));
+app.innerHTML='<section class="hero row"><div><p>'+label(demoDay,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p><h1>Your work dashboard</h1><p>What I did at work, before I forget what I did at work.</p></div></section><div class="stats">'+[[weekly.length,'Days logged this week'],[month.length,'Days logged this month'],[state.projects.filter(p=>p!=='General Work').length,'Registered projects']].map(([n,t])=>'<div class="card"><div class="count">'+n+'</div>'+t+'</div>').join('')+'</div>'+'<div class="cols dashboard-calendar">'+calendarPanel(true)+productivity()+'</div><section class="card"><h2>Recent worksheets</h2>'+notesList(days.slice(0,3))+'</section>';
+}
+if(page==='Calendar')app.innerHTML='<h1 class="page-title">Calendar</h1><div class="row sub"><div>'+['Month','Week','Day'].map(m=>'<button data-mode="'+m+'" aria-pressed="'+(mode===m)+'" class="'+(mode===m?'active-mode':'')+'">'+m+'</button> ').join('')+'</div><div class="row"><button type="button" data-calendar-search aria-expanded="'+calendarSearch+'" aria-controls="calendar-search">Search logs</button><button data-jump>Today</button></div></div>'+calendarSearchMarkup()+(mode==='Day'?'<div class="row sub"><button data-step="-1">Previous day</button><button data-step="1">Next day</button></div>'+preview():(mode==='Week'?weekView(days):calendarPanel()));
+if(page==='Worksheets'){
+const n=state.notes[selected];
+const empty={updates:[],priorities:'',next:''};
+const log=n || empty;
+const savedLog=hasDailyLog(selected);
+const supplements=[
+  ['Priorities','priorities','What do you want to get done?'],
+  ['Next step','next','What should you pick up next?']
+];
+app.innerHTML=`<h1 class="page-title">Worksheets</h1>
+<div class="cols worksheets"><div>
+  ${worksheetMode==='view' ? `
+  <section class="card worksheet-section" aria-label="Daily log">
+    <button type="button" class="primary section-action" data-new-log>+ New log</button>
+    <details class="priorities" ${savedLog?'open':''}>
+    <summary id="log-heading">Daily log</summary>
+    <div class="row log-meta">
+      <div><time datetime="${selected}">${label(selected)}</time>${savedLog?'<span class="pill">Saved log</span>':''}</div>
+      ${savedLog?'<button type="button" data-edit-log>Edit log</button>':''}
+    </div>
+    ${n?.updates.length ? n.updates.map(update => `<div class="line">${projectTag(update.project)}<p class="text">${esc(update.text)}</p></div>`).join('') : '<p class="muted">No work updates for this date.</p>'}
+    <p role="status" id="saved"></p>
+    </details>
+  </section>
+  ${supplements.map(([title,name,placeholder]) => `
+  <section class="card worksheet-section">
+    <button class="section-action" type="button" data-supplement="${name}" aria-label="Add new ${title.toLowerCase()}">+ Add new</button>
+    <details class="priorities" ${supplementEditor===name || n?.[name]?.trim() ? 'open' : ''}>
+      <summary>${title}</summary>
+      ${renderSupplementItems(n?.[name],name,title)}
+      ${supplementEditor===name?`<form id="supplement"><textarea aria-label="${title}" name="item" placeholder="${placeholder}" required>${esc(supplementItems(n?.[name])[supplementIndex])}</textarea><div class="row"><button type="button" data-cancel-supplement>Cancel</button><button class="primary">Save</button></div></form>`:''}
+    </details>
+  </section>`).join('')}
+  <p role="status" id="supplement-status"></p>
+  ` : `
+  <form id="note">
+    <section class="card">
+      <div class="row log-heading">
+        <h2 id="log-heading" tabindex="-1">${worksheetMode==='edit'?'Edit daily log':'New daily log'}</h2>
+        ${worksheetMode==='edit'?`<time datetime="${selected}">${label(selected)}</time>`:`<label><input aria-label="Log date" id="noteDate" name="date" type="date" value="${selected}" required></label>`}
+      </div>
+      <div id="updates">${log.updates.length ? log.updates.map(updateRow).join('') : updateRow()}</div>
+      <div class="row log-actions"><button type="button" data-add>+ Add project update</button><div class="row"><button type="button" data-cancel-log>Cancel</button><button class="primary">Save log</button></div></div>
+      <p role="status" id="saved"></p>
+    </section>
+    ${supplements.map(([title,name,placeholder]) => `<details class="card priorities" ${log[name]?.trim() ? 'open' : ''}><summary>${title} <span class="optional">(optional)</span></summary><label><textarea aria-label="${title}" name="${name}" placeholder="${placeholder}">${esc(log[name])}</textarea></label></details>`).join('')}
+  </form>`}
+</div><section class="worksheet-calendar" aria-label="Choose a log date">${calendar(true,worksheetMonth)}</section></div>`;
+}
+
+if(page==='Settings')app.innerHTML='<h1 class="page-title">Settings</h1>'+preferencesMarkup()+'<div class="cols"><section class="card"><h2>Registered projects</h2>'+state.projects.map(p=>'<div class="line row"><button class="project-name" data-project="'+esc(p)+'">'+projectTag(p)+'</button><small>'+days.filter(d=>state.notes[d].updates.some(u=>u.project===p)).length+' days logged</small></div>').join('')+'</section><form class="card" id="project"><h2>Register a project</h2><label>Project name<input name="name" required maxlength="80" placeholder="Project name"></label><button class="primary">Add project</button><p role="status" id="projectStatus"></p></form></div>'+(projectFilter?'<section class="card"><h2>'+esc(projectFilter)+' history</h2>'+notesList(days.filter(d=>state.notes[d].updates.some(u=>u.project===projectFilter)),projectFilter)+'</section>':'');
+if(page==='Calendar' && calendarSearch)search();
+}
+function calendarSearchMarkup(){
+  return '<section class="card" id="calendar-search"'+(calendarSearch?'':' hidden')+'><div class="filters" id="filters">'+
+    '<label>Keyword<input id="query" type="search" placeholder="Try Budget or chatbot" value="'+esc(searchFilters.query)+'"></label>'+
+    '<label>Project<select id="filterProject">'+options(searchFilters.filterProject,true)+'</select></label>'+
+    '<label>From<input id="from" type="date" value="'+esc(searchFilters.from)+'"></label>'+
+    '<label>To<input id="to" type="date" value="'+esc(searchFilters.to)+'"></label></div>'+
+    '<h2>Search results</h2><div id="results" aria-live="polite"></div></section>';
+}
+function preferencesMarkup(){
+  const prefs=state.settings || {};
+  const choices=(items,current)=>items.map(([value,label])=>'<option value="'+value+'"'+(value===current?' selected':'')+'>'+label+'</option>').join('');
+  return '<form class="card" id="preferences"><h2>Preferences</h2><div class="filters">'+
+    '<label>Default calendar view<select name="calendarView">'+choices([['Month','Month'],['Week','Week'],['Day','Day']],prefs.calendarView || 'Month')+'</select></label>'+
+    '<label>Productivity period<select name="productivityPeriod">'+choices([['month','Dashboard calendar month'],['all','All time']],prefs.productivityPeriod || 'month')+'</select></label></div>'+
+    '<button class="primary">Save preferences</button><p role="status" id="preferences-status"></p></form>';
+}
+function search(){
+const query=document.querySelector('#query').value.trim().toLowerCase(),project=document.querySelector('#filterProject').value,from=document.querySelector('#from').value,to=document.querySelector('#to').value;
+const days=Object.keys(state.notes).sort().reverse().filter(day=>{
+const note=state.notes[day],updates=note.updates.filter(u=>!project||u.project===project);
+return (!from||day>=from)&&(!to||day<=to)&&(!project||updates.length)&&[note.priorities,note.next,...updates.flatMap(u=>[u.project,u.text])].join(' ').toLowerCase().includes(query);
+});
+document.querySelector('#results').innerHTML=notesList(days,project,query);
+}
+document.addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b)return;
+if(b.dataset.go==='Worksheets')openDay(demoDay,true);
+else if(b.dataset.go){
+  page=b.dataset.go;
+  if(page==='Calendar' && state.settings?.calendarView)mode=state.settings.calendarView;
+  render();
+}
+if(b.hasAttribute('data-calendar-search')){
+  calendarSearch=!calendarSearch;
+  b.setAttribute('aria-expanded',String(calendarSearch));
+  document.querySelector('#calendar-search').hidden=!calendarSearch;
+  if(calendarSearch){
+    search();
+    document.querySelector('#query').focus();
+  }
+}
+if(b.hasAttribute('data-edit-log'))startLog('edit',selected);
+if(b.hasAttribute('data-new-log')){
+  let day=selected;
+  while(hasDailyLog(day))day=shift(day,1);
+  startLog('new',day);
+}
+if(b.hasAttribute('data-cancel-log'))openDay(returnDay,true);
+if(b.dataset.supplement){
+  supplementEditor=b.dataset.supplement;
+  supplementIndex=-1;
+  render();
+  document.querySelector('#supplement textarea').focus();
+}
+if(b.dataset.itemAction){
+  const name=b.dataset.itemSection;
+  const index=Number(b.dataset.itemIndex);
+  const note=state.notes[selected];
+  const items=supplementItems(note?.[name]);
+  if(!items[index])return;
+  if(b.dataset.itemAction==='edit'){
+    supplementEditor=name;
+    supplementIndex=index;
+    render();
+    document.querySelector('#supplement textarea').focus();
+  }else{
+    items.splice(index,1);
+    note[name]=items.join('\n');
+    supplementEditor='';
+    save();
+    render();
+    focusSupplement(name);
+    document.querySelector('#supplement-status').textContent=storageAvailable?'Item deleted.':'Item deleted for this session.';
+  }
+}
+if(b.hasAttribute('data-cancel-supplement')){
+  const name=supplementEditor;
+  supplementEditor='';
+  render();
+  document.querySelector('[data-supplement="'+name+'"]').focus();
+}
+if(b.hasAttribute('data-today'))openDay(demoDay);
+if(b.dataset.open)openDay(b.dataset.open,true);
+if(b.dataset.pick && page==='Worksheets'){
+  const day=b.dataset.pick;
+  if(hasDailyLog(day))openDay(day,true);
+  else startLog('new',day);
+}else if(b.dataset.pick){
+  selected=b.dataset.pick;
+  if(page==='Calendar' && mode==='Week'){
+    render();
+    app.querySelector('[data-pick][aria-current]').focus();
+  }else if(b.closest('[data-calendar-panel]'))showDetails(b);
+  else openDay(selected);
+}
+if(b.hasAttribute('data-close-details'))closeDetails();
+if(b.dataset.mode){mode=b.dataset.mode;anchor=selected;render()}
+if(b.hasAttribute('data-jump')){selected=anchor=demoDay;render()}
+if(b.dataset.step){
+const step=Number(b.dataset.step);
+if(page==='Worksheets'){
+  const d=dt(worksheetMonth);
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth()+step);
+  worksheetMonth=key(d);
+  const calendar=document.querySelector('.worksheet-calendar');
+  calendar.innerHTML=renderWorksheetCalendar();
+  calendar.querySelector('[data-step="'+step+'"]').focus();
+  return;
+}
+if(page==='Home'||mode==='Month'||mode==='Week'){const d=dt(anchor);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+step);anchor=selected=key(d)}
+else anchor=selected=shift(anchor,step);
+render();
+}
+if(b.hasAttribute('data-add')){const updates=document.querySelector('#updates');updates.insertAdjacentHTML('beforeend',updateRow());updates.lastElementChild.querySelector('select').focus()}
+if(b.hasAttribute('data-remove'))b.closest('fieldset').remove();
+if(b.dataset.project){projectFilter=b.dataset.project;render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetails()});
+
+document.addEventListener('input',e=>{if(Object.hasOwn(searchFilters,e.target.id)){
+  searchFilters[e.target.id]=e.target.value;
+  search();
+}});
+document.addEventListener('submit',e=>{
+e.preventDefault();const form=e.target,fd=new FormData(form);
+if(form.id==='note'){
+const day=worksheetMode==='new'?fd.get('date'):selected;
+if(worksheetMode==='new' && hasDailyLog(day)){
+  document.querySelector('#saved').textContent='A log already exists for this date. Choose another date or open the saved log to edit it.';
+  document.querySelector('#noteDate').focus();
+  return;
+}
+if(!fd.getAll('update').some(text=>text.trim())){
+  document.querySelector('#saved').textContent='Add a work update before saving the log.';
+  document.querySelector('[name="update"]')?.focus();
+  return;
+}
+const prior=state.notes[day];
+const details=worksheetMode==='new' && day!==selected ?
+  {priorities:prior?.priorities || '',next:prior?.next || ''} :
+  {priorities:fd.get('priorities').trim(),next:fd.get('next').trim()};
+state.notes[day]={...details,updates:fd.getAll('update').map((text,i)=>({text:text.trim(),project:fd.getAll('project')[i]})).filter(u=>u.text)};
+save();openDay(day,true);document.querySelector('#saved').textContent=storageAvailable?'Log saved.':'Log saved for this session.';
+}
+if(form.id==='supplement'){
+  const name=supplementEditor;
+  const value=fd.get('item').trim();
+  if(!value)return;
+  const note=state.notes[selected] || {updates:[],priorities:'',next:''};
+  const items=supplementItems(note[name]);
+  if(supplementIndex<0)items.push(...supplementItems(value));
+  else items.splice(supplementIndex,1,...supplementItems(value));
+  note[name]=items.join('\n');
+  state.notes[selected]=note;
+  save();
+  supplementEditor='';
+  render();
+  const action=document.querySelector('[data-supplement="'+name+'"]');
+  action.nextElementSibling.open=true;
+  action.focus();
+  document.querySelector('#supplement-status').textContent=storageAvailable?'Saved.':'Saved for this session.';
+}
+if(form.id==='preferences'){
+  state.settings={calendarView:fd.get('calendarView'),productivityPeriod:fd.get('productivityPeriod')};
+  mode=state.settings.calendarView;
+  save();
+  document.querySelector('#preferences-status').textContent=storageAvailable?'Preferences saved.':'Preferences saved for this session.';
+}
+if(form.id==='project'){
+const name=fd.get('name').trim();
+if(!name||state.projects.some(p=>p.toLowerCase()===name.toLowerCase())){document.querySelector('#projectStatus').textContent=name?'A project with this name already exists.':'Enter a project name.';return}
+state.projects.push(name);projectFilter=name;save();render();document.querySelector('#projectStatus').textContent='Project added.';
+}});
+render();
+</script></html>
+
+
+
+
+
+
+
+
+
