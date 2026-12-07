@@ -481,3 +481,30 @@ nav a { position: relative; }
  .countdown-card:hover { transform: translateY(-2px); }
  .calendar-countdown-grid { animation: arrive 280ms ease-out backwards; }
 }
+
+/* CSV import follows the Settings cards, with a deliberate review step. */
+.import-logbook { scroll-margin-top: 20px; }
+.import-logbook .stack { gap: 16px; }
+.import-mapping { margin-top: 22px; }
+.import-logbook fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 0; }
+.import-logbook legend { font-size: .85rem; font-weight: 650; padding-inline: 6px; }
+.import-logbook .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.import-logbook strong { overflow-wrap: anywhere; }
+.import-logbook .actions { flex-wrap: wrap; gap: 10px; }
+.import-logbook input[type="file"] { width: 100%; font-size: .85rem; }
+.import-logbook pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 8px 0; }
+.import-table-wrap { max-width: 100%; overflow: auto; margin-top: 12px; max-height: 260px; }
+.import-table-wrap table { border-collapse: collapse; font-size: .8rem; }
+.import-table-wrap th, .import-table-wrap td { border: 1px solid var(--line); padding: 10px; text-align: left; min-width: 130px; max-width: 300px; vertical-align: top; }
+.import-source summary, .import-issues summary { cursor: pointer; font-weight: 600; }
+.import-preview { margin-top: 24px; }
+.import-preview h3 { margin-bottom: 0; }
+.import-preview-groups { max-height: 600px; overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; }
+.import-date-group { border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; background: #faf9f1; }
+.import-date-group h4 { margin: 0 0 4px; }
+.import-preview-row { padding-block: 14px; border-top: 1px solid var(--line); }
+.import-preview-row h5 { margin: 12px 0 4px; font-size: .8rem; color: var(--muted); }
+.import-preview-row pre { font-size: .9rem; }
+.import-issues { padding: 16px; border-radius: 14px; background: #f8ede4; color: #79462e; }
+.import-issues ul { margin-bottom: 0; padding-left: 22px; font-size: .85rem; }
+.import-confirm-note { font-size: .85rem; color: var(--muted); }

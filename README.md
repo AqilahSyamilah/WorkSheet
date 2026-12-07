@@ -6,7 +6,7 @@ A private work log using Next.js App Router, TypeScript and Supabase. The refere
 
 1. Install Node.js 22.16 or later. Run `npm ci`.
 2. Create a Supabase project. In Authentication settings, **disable Allow new users to sign up** and anonymous sign-ins. Keep email/password enabled. Create your own confirmed email/password user from the Supabase dashboard. There is no sign-up form in this app.
-3. For a new database, apply all SQL files in `supabase/migrations` in filename order through the SQL Editor. For the existing project with migrations 001–003, only migration 004 is pending; see the Countdowns section below. Alternatively, with the Supabase CLI installed: `supabase login`, `supabase link --project-ref YOUR_PROJECT_REF`, then `supabase db push`.
+3. For a new database, apply all SQL files in `supabase/migrations` in filename order through the SQL Editor. For an existing database, apply only pending migrations. CSV import requires migration 005; see Import logbook below. Alternatively, with the Supabase CLI installed: `supabase login`, `supabase link --project-ref YOUR_PROJECT_REF`, then `supabase db push`.
 4. Copy the blank settings from `.env` to `.env.local` if `.env.local` does not already exist. Set your Supabase URL and public anon/publishable key in `.env.local`. Never use a service-role or secret key. Both environment files are ignored by Git.
 5. Run `npm run dev` and open <http://localhost:3000>.
 
@@ -27,7 +27,7 @@ Database rules and SSR session handling follow the [Supabase RLS guide](https://
 - `npm test` - date/calendar boundaries, search and project shares; applies the actual SQL migrations to ephemeral PostgreSQL through PGlite and tests anonymous access, two-account isolation, forged ownership/links, mutations, daily uniqueness and deletion behavior. The test creates a minimal `auth.users`/`auth.uid()` fixture; it does not test hosted GoTrue/JWT verification.
 - `npx playwright install chromium`, then `npm run test:e2e` - browser flow with an in-memory Supabase HTTP fixture. Covers sign-in errors, project creation, save failure/draft retention, saved entries surviving reload, Calendar views/search, item editing/deletion, mobile width and sign-out. To use installed Chrome instead, set `PLAYWRIGHT_CHROME_PATH` to its executable. Test servers bind only to localhost and need free ports 3100/54329. Fixture records never reach a live database.
 
-Current checks include the production build, TypeScript, 21 database/domain tests, the existing Worksheet browser flow, countdown management and the pending-migration browser check. Screenshots from browser checks are written to ignored `test-results/`.
+Current checks include the production build, TypeScript, 26 database/domain tests, the existing Worksheet browser flow, countdown management, pending-migration behavior and the CSV importer. Screenshots from browser checks are written to ignored `test-results/`.
 
 Still required with your Supabase account: apply migrations, disable hosted public sign-up, create your user, set real environment values, and repeat sign-in/save/search against the hosted database. Database tests verify PostgreSQL policy behavior; the browser test uses a fixture rather than your hosted service.
 
@@ -48,7 +48,7 @@ The app dev/start commands bind to 127.0.0.1. The three migrations have now been
 | Daily log supports multiple updates and one Save log action for a new day | Migration 003 saves all rows/items in one transaction and rejects a second daily log for the same date; saved updates can be edited individually |
 | New log chooses the next date without a saved daily log | Restored, with Cancel returning to the previously selected day |
 | Empty calendar dates open a new daily editor | Restored |
-| Daily log, Prioritise and Next Step sections collapse; add forms have Cancel | Restored; the later card-stack redesign intentionally starts sections collapsed and expands one at a time |
+| Daily log, Prioritise and Next Step sections collapse; add forms have Cancel | Restored; Daily log opens automatically for dates with work updates, while empty dates start collapsed. Only one card expands at a time |
 | Calendar search opens/closes and shows all saved results before entering a keyword | Restored; project-filtered summaries now show the relevant project's updates |
 | Home/Month details open beside the calendar and close with Close/Escape | Restored, including keyboard focus restoration |
 | Week view has a month picker and highlights the selected week | Restored |
@@ -83,7 +83,7 @@ The supplied `supabase/config.toml` only controls a local CLI stack; it does not
 
 The interface uses clear section headings, consistent navigation icons, generous spacing, distinct Daily log/Prioritise/Next Step accents, and collapsible secondary controls. Brief entrance, save-feedback and button animations respect the system reduced-motion setting; no decorative motion loops. Existing page features, database records and access rules are preserved. The default project palette is warm; the old default slate colour is presented as terracotta without changing saved project data.
 
-The Worksheets page groups Daily log, Prioritise and Next Step into overlapping paper cards with item counts. Clicking a card header (or using Enter/Space) expands it and closes the others. Add/edit controls remain available, and unfinished item drafts survive switching cards. Expansion respects reduced-motion settings.
+The Worksheets page groups Daily log, Prioritise and Next Step into overlapping paper cards with item counts. Selecting a date with saved work updates automatically expands Daily log; dates without updates start collapsed. This also works after refresh and when opening a worksheet from Calendar search, including imported logs. Clicking a card header (or using Enter/Space) still expands or closes it, and opens at most one card at a time. Manual choices remain until the date or page changes. Add/edit controls remain available, and unfinished item drafts survive switching cards. Expansion respects reduced-motion settings.
 
 For saved daily logs, **Delete updates** opens checkbox selection with Select all, a selected count, and confirmation before deletion. Only selected work updates for that day are deleted; unselected updates, the worksheet, Prioritise and Next Step items are preserved. Individual Edit and Delete controls remain available outside selection mode.
 
@@ -101,13 +101,13 @@ Formatting save/refresh/reopen, bullet lists, colours/sizes and Calendar search 
 
 Home greets the signed-in user using Asia/Kuala_Lumpur time: morning from 05:00 to 11:59, afternoon from 12:00 to 16:59, and evening otherwise. The greeting refreshes every minute and when the window regains focus. Set **Greeting name** under Settings > Your account to choose a preferred name; it is saved in your Supabase user metadata. Existing profile names or the email username provide a fallback.
 
-## Countdowns (migration pending)
+## Countdowns
 
 Settings → Countdowns manages titled, date-only reminders, including ended ones. Show on Home is off by default. Home shows only opted-in upcoming countdowns, sorted by target date. Calendar shows each upcoming countdown in its own card above the calendar controls, sorted by target date; click a card for its exact date and Edit. Calendar menu (•••) → Add countdown reuses the Settings form and prefills the selected day.
 
 Remaining time always uses today's Asia/Kuala_Lumpur date, independently of the browsed date. Month uses whole calendar months (clamped at month ends), with remaining weeks/days; Week uses weeks/days; Day uses days. Under seven days always uses days. A target is Today for its entire Malaysia date, then Ended, hidden from Home/Calendar and retained in Settings. Open pages update the current date every minute and on window focus.
 
-**Migration 004 has not been applied to hosted Supabase.** Existing logs/projects work while the new table is absent; Settings explains the pending migration. When ready:
+Migration 004 creates the countdowns table. If it is already present in your project, do not run this migration again. If missing, Settings explains the pending migration. To enable it:
 
 1. Open Supabase → SQL Editor for the intended dedicated Worksheet project.
 2. Paste the complete contents of `supabase/migrations/202612070004_countdowns.sql` and Run once (001–003 are already applied in the current test project). This creates only the countdowns table, its index, owner RLS policy and limited grants; it inserts no demo data.
@@ -116,3 +116,20 @@ Remaining time always uses today's Asia/Kuala_Lumpur date, independently of the 
 For a CLI-managed project whose existing migration history is reconciled, use `supabase db push --dry-run` to review pending files, then `supabase db push` when you choose to apply them. No migration or deployment command is run automatically by the app.
 
 Local verification includes real PostgreSQL RLS checks for anonymous access, two-account isolation, forged ownership, owner CRUD, a date column and the false Home default; date-unit/month-end/leap-year/Malaysia-midnight tests; and browser CRUD, refresh persistence, opt-in Home visibility, Calendar units/date independence, full list, selected-date prefill, failed-save draft retention and responsive layout. Browser tests use the localhost fixture, never the hosted project.
+
+
+## Import logbook (migration 005 pending)
+
+Settings → Import logbook reads a CSV locally with Papa Parse, without AI or external parsing services. Files must have a header row, be UTF-8 (Excel CSV UTF-8 works), and contain at most 1,000 data rows / 2 MB. Quoted commas, escaped quotes and quoted multiline cells are supported. The CSV is never uploaded or saved to Supabase Storage or localStorage; only confirmed, mapped entries are sent to the app server and saved as normal records. Clearing the import or leaving Settings discards its in-memory file data.
+
+1. Upload a CSV. Map Date and Work Log; map Project, Prioritise and Next Step if needed. Aliases such as Activity are suggested deterministically, and every column can be changed.
+2. Select the date order when needed: day/month/year, month/day/year or year/month/day. ISO dates are accepted in every mode. Unambiguous numeric dates can be detected; ambiguous values require a choice. A four-digit year is required. Impossible dates and malformed rows are flagged by their physical starting CSV line number, including lines within multiline cells.
+3. Blank projects use the optional existing-project default or stay unassigned. Unknown named projects require an explicit existing-project match or Leave unassigned; no projects are created automatically.
+4. Preview valid records grouped by date, with rejected rows listed separately. Confirm appends the valid rows to one worksheet per date and preserves original wording, whitespace and line breaks. Each optional mapped cell becomes one item. Invalid rows are omitted, and no file data is saved before confirmation.
+5. The result counts entries added, exact duplicate entries skipped, and CSV rows rejected. Work-log duplicates mean the same date, project (including unassigned) and exact stored content. Item duplicates mean the same date, kind and exact stored content. Duplicate checks include existing manually saved records with identical stored content, earlier rows in the file and prior imports. Different projects, whitespace or formatting are distinct. Changing a mapping can therefore create a different entry on re-import.
+
+The server rechecks the signed-in session, ISO dates, field types/lengths, project ownership, row count and request size. Work Log allows 4,000 stored characters; optional items allow 1,000. Only mapped rows are accepted, with a 3 MB request cap. Migration 005 adds `import_logbook(jsonb)`, a SECURITY INVOKER function using existing table RLS, limited authenticated execution, a per-account transaction lock for imports, and per-date worksheet locks. It only appends; it does not replace existing rows. Each rejected database row rolls back its own changes. An interrupted request can be safely retried because duplicate checks run again. No extra import-history or file-storage table is created.
+
+**Migration `202612070005_import_logbook.sql` has not been applied to hosted Supabase.** Upload/mapping/preview work before applying it; confirmation shows the pending migration and keeps the preview available. When ready, after migrations 001–004 are present, open the intended Supabase project's SQL Editor, run the complete contents of `supabase/migrations/202612070005_import_logbook.sql` once, then retry confirmation on localhost. No environment changes are needed. Do not re-run the earlier create-table migrations. This implementation does not push to GitHub, deploy to Vercel or apply hosted migrations.
+
+Verification uses ephemeral PostgreSQL and a localhost HTTP fixture: multiple updates on one date, appending to an existing worksheet, exact duplicate/manual-entry checks, repeats within a file and across imports, whitespace/line-break preservation, invalid dates/fields, owner isolation, anonymous denial, project mapping/defaults, confirmation-only writes, failed/missing-migration retries, reload persistence and Calendar search. The actual Next.js API handler runs in the browser test; hosted GoTrue/JWT validation and hosted migration application remain account-side checks.

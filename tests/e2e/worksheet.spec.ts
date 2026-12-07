@@ -100,7 +100,7 @@ test('sign in, create a project, save daily entries, find and edit them, then si
   await next.getByRole('button', { name: 'Add item' }).click();
   await expect(page.getByText('Ask finance about the variance', { exact: true })).toBeVisible();
   await page.reload();
-  await page.locator('.daily-section > details > summary').click();
+  await expect(page.locator('.daily-section > details')).toHaveJSProperty('open', true);
   await expect(page.getByText('Reviewed budget ingestion and reconciled totals.', { exact: true })).toBeVisible();
   const savedRich = page.locator('.daily-section .rich-content').first();
   await expect(savedRich.locator('strong')).toHaveText('Reviewed budget ingestion and reconciled totals.');
@@ -108,6 +108,15 @@ test('sign in, create a project, save daily entries, find and edit them, then si
   await expect(savedRich.locator('span[style*="color"]')).toHaveCSS('color', 'rgb(166, 75, 53)');
   await expect(savedRich.locator('span[style*="font-size"]')).toHaveCSS('font-size', '20px');
   await expect(page.locator('.daily-section .rich-content ul li')).toHaveText('General admin and handover.');
+  const loggedDay = await page.getByLabel('Worksheet date', { exact: true }).inputValue();
+  const emptyDay = new Date(Date.parse(`${loggedDay}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  await page.getByLabel('Worksheet date', { exact: true }).fill(emptyDay);
+  await expect(page.locator('.daily-section > details')).toHaveJSProperty('open', false);
+  await page.getByLabel('Worksheet date', { exact: true }).fill(loggedDay);
+  await expect(page.locator('.daily-section > details')).toHaveJSProperty('open', true);
+  await page.locator('.daily-section > details > summary').click();
+  await expect(page.locator('.daily-section > details')).toHaveJSProperty('open', false);
+
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), Aqilah\.$/ })).toBeVisible();
   await expect(page.getByText('50.0%', { exact: true })).toHaveCount(2);
@@ -200,7 +209,7 @@ test('sign in, create a project, save daily entries, find and edit them, then si
   await expect(page.getByRole('button', { name: 'Close daily details' })).toHaveCount(0);
   await expect(calendarDay).toBeFocused();
   await page.getByRole('link', { name: 'Worksheets', exact: true }).click();
-  await page.locator('.daily-section > details > summary').click();
+  await expect(page.locator('.daily-section > details')).toHaveJSProperty('open', true);
   await page.getByRole('button', { name: 'Delete updates', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Delete selected (0)', exact: true })).toBeDisabled();
   await page.getByRole('checkbox', { name: 'Select work update:', exact: false }).first().check();
@@ -223,7 +232,7 @@ test('sign in, create a project, save daily entries, find and edit them, then si
   await page.getByRole('button', { name: 'Confirm delete', exact: true }).click();
   await expect(page.getByText('2 work updates deleted.', { exact: true })).toBeVisible();
   await page.reload();
-  await page.locator('.daily-section > details > summary').click();
+  await expect(page.locator('.daily-section > details')).toHaveJSProperty('open', true);
   await expect(page.locator('.daily-section .line')).toHaveCount(1);
   await expect(page.getByText('Keep this unselected update.', { exact: true })).toBeVisible();
   const afterDelete = await (await request.get('http://127.0.0.1:54329/__records')).json();

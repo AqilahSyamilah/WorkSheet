@@ -8,6 +8,7 @@ const user = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated',
 const jwt = `${Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')}.${Buffer.from(JSON.stringify({ sub: user.id, aud: 'authenticated', role: 'authenticated', exp: 4102444800, iat: Math.floor(Date.now() / 1000) })).toString('base64url')}.test-signature`;
 const tables = { projects: [], worksheets: [], work_logs: [], worksheet_items: [], countdowns: [] };
 let failNext = false;
+let missingImport = false;
 
 createServer(async (request, response) => {
   response.setHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:3100');
@@ -19,7 +20,9 @@ createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1:54329');
   if (url.pathname === '/health') return send({ ok: true });
   if (url.pathname === '/__fail') { failNext = true; return send({ ok: true }); }
-  if (url.pathname === '/__reset') { for (const name in tables) tables[name] = []; user.user_metadata = {}; failNext = false; return send({ ok: true }); }
+  if (url.pathname === '/__missing-import') { missingImport = true; return send({ ok: true }); }
+  if (url.pathname === '/__restore-import') { missingImport = false; return send({ ok: true }); }
+  if (url.pathname === '/__reset') { for (const name in tables) tables[name] = []; user.user_metadata = {}; failNext = false; missingImport = false; return send({ ok: true }); }
   if (url.pathname === '/__records') return send(tables);
   if (url.pathname === '/auth/v1/user' && request.method === 'GET') return send(user);
   if (url.pathname === '/auth/v1/logout') { response.writeHead(204).end(); return; }
@@ -41,6 +44,24 @@ createServer(async (request, response) => {
     for (const row of data.p_updates) tables.work_logs.push({ id: randomUUID(), user_id: user.id, worksheet_id: sheet.id, created_at: new Date().toISOString(), ...row, project_id: row.project_id || null });
     for (const [kind, values] of [['prioritise', data.p_prioritise], ['next_step', data.p_next_steps]]) for (const content of values) tables.worksheet_items.push({ id: randomUUID(), user_id: user.id, worksheet_id: sheet.id, kind, content, created_at: new Date().toISOString() });
     return send(sheet.id);
+  }
+  if (url.pathname === '/rest/v1/rpc/import_logbook') {
+    if (request.headers.authorization !== `Bearer ${jwt}`) return send({ message: 'Sign in required' }, 401);
+    if (missingImport) return send({ code: 'PGRST202', message: 'Missing import migration' }, 404);
+    if (failNext) { failNext = false; return send({ message: 'Temporary import failure' }, 503); }
+    let added = 0, skipped = 0;
+    for (const entry of data.p_rows) {
+      let sheet = tables.worksheets.find(row => row.user_id === user.id && row.work_date === entry.date);
+      if (!sheet) { sheet = { id: randomUUID(), user_id: user.id, work_date: entry.date }; tables.worksheets.push(sheet); }
+      if (tables.work_logs.some(row => row.worksheet_id === sheet.id && (row.project_id || null) === entry.project_id && row.content === entry.content)) skipped++;
+      else { tables.work_logs.push({ id: randomUUID(), user_id: user.id, worksheet_id: sheet.id, project_id: entry.project_id, content: entry.content, created_at: new Date().toISOString() }); added++; }
+      for (const kind of ['prioritise', 'next_step']) {
+        if (!entry[kind].trim()) continue;
+        if (tables.worksheet_items.some(row => row.worksheet_id === sheet.id && row.kind === kind && row.content === entry[kind])) skipped++;
+        else { tables.worksheet_items.push({ id: randomUUID(), user_id: user.id, worksheet_id: sheet.id, kind, content: entry[kind], created_at: new Date().toISOString() }); added++; }
+      }
+    }
+    return send({ added, skipped, rejected: 0, rejections: [] });
   }
   const table = url.pathname.split('/').at(-1);
   if (!Object.hasOwn(tables, table)) return send({ message: 'Not found' }, 404);

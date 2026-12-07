@@ -124,5 +124,35 @@ test('versioned migrations enforce RLS, ownership and daily uniqueness', async t
       await as('authenticated', alice);
       assert.equal((await db.query(`delete from countdowns where id='${row.id}' returning id`)).rows.length, 1);
     });
+    await t.test('logbook import appends, preserves wording, skips repeats and rejects invalid or foreign rows', async () => {
+      await as('authenticated', alice);
+      const importProject = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+      await db.exec(`insert into projects(id,user_id,name) values('${importProject}','${alice}','Import project'); insert into worksheets(user_id,work_date) values('${alice}','2026-10-01'); insert into work_logs(user_id,worksheet_id,content) select '${alice}',id,'Existing note' from worksheets where user_id='${alice}' and work_date='2026-10-01';`);
+      const make = (row_number, date, content, project_id = null, prioritise = '', next_step = '') => ({ row_number, date, content, project_id, prioritise, next_step });
+      const rows = [make(2, '2026-10-01', 'Existing note'), make(3, '2026-10-01', 'Imported update', importProject, 'Review totals', 'Ask finance'), make(4, '2026-10-01', 'Another update'), make(5, '2026-10-02', 'Another day'), make(6, '2026-02-30', 'Invalid date'), make(7, '2026-10-03', 'Foreign project', projectB), make(8, '2026-10-01', '  Quoted, wording\r\ncontinued  ')];
+      const run = async input => (await db.query('select public.import_logbook($1::jsonb) as result', [JSON.stringify(input)])).rows[0].result;
+      const first = await run(rows);
+      assert.equal(first.added, 6); assert.equal(first.skipped, 1); assert.equal(first.rejected, 2);
+      assert.deepEqual(first.rejections.map(issue => issue.row_number).sort(), [6, 7]);
+      const sheets = await db.query(`select * from worksheets where user_id='${alice}' and work_date between '2026-10-01' and '2026-10-03'`);
+      assert.equal(sheets.rows.length, 2);
+      assert.equal((await db.query(`select content from work_logs where content like '  Quoted%'`)).rows[0].content, '  Quoted, wording\r\ncontinued  ');
+      assert.equal((await db.query(`select * from work_logs where content='Existing note'`)).rows.length, 1);
+      const repeat = await run(rows);
+      assert.equal(repeat.added, 0); assert.equal(repeat.skipped, 7); assert.equal(repeat.rejected, 2);
+      const withinFile = await run([make(9, '2026-10-02', 'Same twice'), make(10, '2026-10-02', 'Same twice')]);
+      assert.equal(withinFile.added, 1); assert.equal(withinFile.skipped, 1);
+      const invalid = await run([make(11, '2026-10-03', 'Overlong optional', null, 'x'.repeat(1001))]);
+      assert.equal(invalid.rejected, 1);
+      assert.equal((await db.query(`select * from worksheets where work_date='2026-10-03'`)).rows.length, 0);
+      await as('authenticated', bob);
+      assert.equal((await db.query(`select * from work_logs where user_id='${alice}'`)).rows.length, 0);
+      assert.equal((await run([make(2, '2026-10-01', 'Bob own entry')])).added, 1);
+      assert.equal((await run([make(3, '2026-10-04', 'Forged', importProject)])).rejected, 1);
+      await as('authenticated');
+      await rejects(`select public.import_logbook('${JSON.stringify([make(2, '2026-10-01', 'No account')])}'::jsonb)`, /Sign in/);
+      await as('anon');
+      await rejects(`select public.import_logbook('[]'::jsonb)`);
+    });
   } finally { await db.close(); }
 });
