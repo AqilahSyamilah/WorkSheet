@@ -4,6 +4,10 @@ A private work log using Next.js App Router, TypeScript and Supabase. The refere
 
 ## Local setup
 
+Prioritise lets you click each pasted line or list item to cross it out; click again to undo. Next Step remains formatted notes without click-to-cross-out behavior. New items join the same continuous list. Use Manage items to edit or delete saved entries. Completion is saved compactly in the existing content field, so no additional database migration is required.
+
+Only Prioritise displays item progress: completed/total, pending count, and a progress bar. Home shows pending priorities across worksheet dates with previews and links that open the relevant Prioritise card. The reminder disappears when no priorities remain pending; Next Step notes are excluded.
+
 1. Install Node.js 22.16 or later. Run `npm ci`.
 2. Create a Supabase project. In Authentication settings, **disable Allow new users to sign up** and anonymous sign-ins. Keep email/password enabled. Create your own confirmed email/password user from the Supabase dashboard. There is no sign-up form in this app.
 3. For a new database, apply all SQL files in `supabase/migrations` in filename order through the SQL Editor. For an existing database, apply only pending migrations. CSV import requires migration 005; see Import logbook below. Alternatively, with the Supabase CLI installed: `supabase login`, `supabase link --project-ref YOUR_PROJECT_REF`, then `supabase db push`.

@@ -40,9 +40,10 @@ createServer(async (request, response) => {
     if (sheet && data.p_create && tables.work_logs.some(l => l.worksheet_id === sheet.id)) return send({ message: 'A log already exists for this date.' }, 409);
     if (!sheet) { sheet = { id: randomUUID(), user_id: user.id, work_date: data.p_work_date }; tables.worksheets.push(sheet); }
     tables.work_logs = tables.work_logs.filter(l => l.worksheet_id !== sheet.id);
+    const previousItems = tables.worksheet_items.filter(l => l.worksheet_id === sheet.id);
     tables.worksheet_items = tables.worksheet_items.filter(l => l.worksheet_id !== sheet.id);
     for (const row of data.p_updates) tables.work_logs.push({ id: randomUUID(), user_id: user.id, worksheet_id: sheet.id, created_at: new Date().toISOString(), ...row, project_id: row.project_id || null });
-    for (const [kind, values] of [['prioritise', data.p_prioritise], ['next_step', data.p_next_steps]]) for (const content of values) tables.worksheet_items.push({ id: randomUUID(), user_id: user.id, worksheet_id: sheet.id, kind, content, created_at: new Date().toISOString() });
+    for (const [kind, values] of [['prioritise', data.p_prioritise], ['next_step', data.p_next_steps]]) for (const content of values) tables.worksheet_items.push({ id: randomUUID(), user_id: user.id, worksheet_id: sheet.id, kind, content, completed_lines: previousItems.find(item => item.kind === kind && item.content === content)?.completed_lines || [], created_at: new Date().toISOString() });
     return send(sheet.id);
   }
   if (url.pathname === '/rest/v1/rpc/import_logbook') {
@@ -65,6 +66,9 @@ createServer(async (request, response) => {
   }
   const table = url.pathname.split('/').at(-1);
   if (!Object.hasOwn(tables, table)) return send({ message: 'Not found' }, 404);
+  // Simulate existing hosted databases which have not added a completion column.
+  if (table === 'worksheet_items' && Object.hasOwn(data, 'completed_lines')) return send({ code: 'PGRST204', message: "Could not find the 'completed_lines' column" }, 400);
+  if (table === 'worksheet_items' && typeof data.content === 'string' && data.content.length > 1000) return send({ code: '23514', message: 'worksheet_items_content_check' }, 400);
   if (request.headers.authorization !== `Bearer ${jwt}`) return send({ message: 'Sign in required' }, 401);
   if (failNext && request.method !== 'GET' && table !== 'worksheets') { failNext = false; return send({ message: 'Temporary test save failure' }, 503); }
   const matches = row => [...url.searchParams].every(([key, value]) => value.startsWith('eq.') ? String(row[key]) === value.slice(3) : value.startsWith('in.(') ? value.slice(4, -1).split(',').includes(String(row[key])) : true);

@@ -16,7 +16,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 'Aptos', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--page) url('/img/cloud-background.png') right center / cover no-repeat fixed; color: var(--text); font: 15px/1.6 'Aptos', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; max-width: 100%; }
 button, .button { cursor: pointer; min-height: 42px; border: 1px solid #d3d5c5; border-radius: 11px; padding: 9px 15px; background: var(--surface); font-weight: 550; display: inline-flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; line-height: 1.4; }
 button:hover, .button:hover { background: #eeefdf; border-color: #a5ae92; }
@@ -347,6 +347,29 @@ footer .icon { width: 14px; height: 14px; }
 .rich-content { white-space: normal; font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
 .rich-content p { white-space: pre-wrap; margin: 0 0 8px; }
 .rich-content>:last-child { margin-bottom: 0; }
+.checklist { display: grid; gap: 8px; }
+.checklist-line { display: block; width: calc(100% + 16px); max-width: none; text-align: left; cursor: pointer; border: 0; border-radius: 8px; background: transparent; box-shadow: none; padding: 8px; margin: 0 -8px; font: inherit; line-height: inherit; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.checklist-line:hover { background: #eef0e266; }
+.checklist-line:focus-within { outline: 2px solid #71845c; outline-offset: 2px; }
+.checklist-text { min-width: 0; flex: 1; }
+.checklist-text>:last-child { margin: 0; }
+.checklist-line.is-complete .checklist-text { text-decoration: line-through; opacity: .6; }
+.checklist-line:disabled { cursor: wait; }
+.stack-card-body>.checklist-entry { border: 0; padding: 0; }
+.checklist-entry>.checklist { margin-top: 0; padding: 0; }
+.checklist-entry+.checklist-entry { margin-top: 8px; }
+.checklist-manage { margin-top: 18px; justify-content: flex-end; }
+.priority-progress { display: block; width: 150px; max-width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden; background: #e7e6d7; accent-color: #657d48; margin-top: 5px; }
+.priority-progress::-webkit-progress-bar { background: #e7e6d7; border-radius: 999px; }
+.priority-progress::-webkit-progress-value { background: #657d48; border-radius: 999px; }
+.priority-progress::-moz-progress-bar { background: #657d48; border-radius: 999px; }
+.priority-reminder { border-top: 3px solid #d5b25a; background: #fffdf4; }
+.priority-reminder-list { padding: 0; margin: 0; list-style: none; }
+.priority-reminder-list>li { padding: 14px 0; border-top: 1px solid var(--line); }
+.priority-reminder-list>li:last-child { padding-bottom: 0; }
+.priority-reminder-list .row { flex-wrap: wrap; }
+.priority-pending { margin-left: auto; font-size: 12px; color: #85671f; }
+.priority-preview { margin: 8px 0 0; padding-left: 20px; font-size: 14px; overflow-wrap: anywhere; }
 .rich-content h2 { font-size: 22px; margin: 12px 0 8px; }
 .rich-content h3 { font-size: 18px; margin: 10px 0 6px; }
 .summary>.rich-content { display: inline; font-size: 14px; }

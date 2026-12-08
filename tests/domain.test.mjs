@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { today, shift, shiftMonth, monday, monthDays, timeGreeting, greetingName } from '../lib/dates.ts';
-import { searchWorksheets, projectShares, richDocument, richPrefix, serializeRichText, contentText, contentFits } from '../lib/model.ts';
+import { searchWorksheets, projectShares, richDocument, richPrefix, serializeRichText, contentText, contentFits, checklistLines, documentText, retainedCompletedLines, checklistContent, serializeChecklist, completedChecklistLines, prioritiseProgress } from '../lib/model.ts';
 
 test('Kuala Lumpur day changes at 16:00 UTC, independent of host timezone', () => {
   assert.equal(today(new Date('2026-12-06T15:59:59Z')), '2026-12-06');
@@ -74,4 +74,55 @@ test('empty rich text and invalid encoded documents are handled safely', () => {
   assert.equal(contentText(invalid), invalid);
   const invalidNode = richPrefix + JSON.stringify({ type: 'doc', content: [{ type: 'text', text: { malicious: true } }] });
   assert.equal(contentText(invalidNode), invalidNode);
+});
+
+test('checklists split pasted lines, rich lists and soft breaks without losing formatting', () => {
+  assert.deepEqual(checklistLines('First\r\n\nSecond').map(documentText), ['First', 'Second']);
+  const bold = { type: 'text', text: 'First', marks: [{ type: 'bold' }] };
+  const value = richPrefix + JSON.stringify({ type: 'doc', content: [{ type: 'orderedList', content: [
+    { type: 'listItem', content: [{ type: 'paragraph', content: [bold, { type: 'hardBreak' }, { type: 'text', text: 'Second' }] }] },
+    { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Third' }] }] },
+  ] }] });
+  const lines = checklistLines(value);
+  assert.deepEqual(lines.map(documentText), ['First', 'Second', 'Third']);
+  assert.deepEqual(lines[0].content[0], bold);
+  assert.deepEqual(retainedCompletedLines('First\nSecond\nThird', 'New\nThird\nFirst\nChanged', [0, 2]), [1, 2]);
+  assert.deepEqual(retainedCompletedLines('Same\nSame', 'Same\nSame', [1]), [1]);
+});
+
+test('completion persists in existing content, renders and searches as normal text', () => {
+  const saved = serializeChecklist('First\nSecond', [1]);
+  assert.deepEqual(checklistContent(saved), { content: 'First\nSecond', completed: [1] });
+  assert.deepEqual(completedChecklistLines({ content: saved }), [1]);
+  assert.equal(contentText(saved), 'First\nSecond');
+  assert.deepEqual(checklistLines(saved).map(documentText), ['First', 'Second']);
+  const restored = serializeChecklist(saved, []);
+  assert.deepEqual(completedChecklistLines({ content: restored, completed_lines: [1] }), []);
+  assert.equal(checklistContent(restored).content, 'First\nSecond');
+  const formatted = serializeRichText({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Bold item', marks: [{ type: 'bold' }] }] }] });
+  assert.deepEqual(richDocument(serializeChecklist(formatted, [0])), richDocument(formatted));
+  assert.equal(contentText(serializeChecklist(formatted, [0])), 'Bold item');
+});
+
+test('crossing out a rich list near the database limit does not inflate it beyond the limit', () => {
+  const doc = { type: 'doc', content: [{ type: 'orderedList', attrs: { start: 1 }, content: Array.from({ length: 5 }, (_, i) => ({ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: `Task ${i}: ` + 'description '.repeat(5) }] }] })) }] };
+  let original = richPrefix + JSON.stringify(doc);
+  assert.ok(original.length < 1000);
+  doc.content[0].content[4].content[0].content[0].text += 'x'.repeat(1000 - original.length);
+  original = richPrefix + JSON.stringify(doc);
+  assert.equal(original.length, 1000);
+  const saved = serializeChecklist(original, [2]);
+  assert.ok(saved.length <= 1000);
+  assert.deepEqual(richDocument(saved), richDocument(original));
+  assert.deepEqual(completedChecklistLines({ content: saved }), [2]);
+});
+
+test('priority progress counts individual lines, ignores notes and stale or duplicate checks', () => {
+  assert.deepEqual(prioritiseProgress([]), { total: 0, completed: 0, pending: 0 });
+  const entries = [
+    { kind: 'prioritise', content: serializeChecklist('First\nSecond\nThird', [0, 0, 99]) },
+    { kind: 'prioritise', content: serializeChecklist('Fourth', [0]) },
+    { kind: 'next_step', content: 'Notes\nMore notes' },
+  ];
+  assert.deepEqual(prioritiseProgress(entries), { total: 4, completed: 2, pending: 2 });
 });

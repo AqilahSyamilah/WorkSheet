@@ -158,6 +158,7 @@ test('sign in, create a project, save daily entries, find and edit them, then si
   await page.getByRole('link', { name: 'Open worksheet', exact: true }).click();
   await page.locator('.prioritise-section > details > summary').click();
   const priorityRow = page.locator('.line').filter({ has: page.getByText('Check source files', { exact: true }) });
+  await page.locator('.prioritise-section').getByRole('button', { name: 'Manage items', exact: true }).click();
   await priorityRow.getByRole('button', { name: 'Edit', exact: true }).click();
   await expect(priorityRow.getByLabel('Prioritise item', { exact: true })).toHaveText('Check source files');
   await priorityRow.getByLabel('Prioritise item', { exact: true }).press('ControlOrMeta+a');
@@ -167,6 +168,8 @@ test('sign in, create a project, save daily entries, find and edit them, then si
   await expect(page.getByText('Check the revised source files', { exact: true })).toBeVisible();
   await page.locator('.next_step-section > details > summary').click();
   const nextRow = page.locator('.line').filter({ has: page.getByText('Ask finance about the variance', { exact: true }) });
+  await expect(nextRow.locator('.checklist-line')).toHaveCount(0);
+  await expect(nextRow.locator('.rich-content')).toContainText('Ask finance about the variance');
   await nextRow.getByRole('button', { name: 'Delete', exact: true }).click();
   await nextRow.getByRole('button', { name: 'Delete item', exact: true }).click();
   await expect(page.getByText('Ask finance about the variance', { exact: true })).toHaveCount(0);

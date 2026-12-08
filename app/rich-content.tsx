@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { richDocument, type RichNode } from '@/lib/model';
+import { checklistLines, richDocument, type RichNode } from '@/lib/model';
 
 function renderNode(node: RichNode, index: number): ReactNode {
   if (node.type === 'text') {
@@ -36,6 +36,12 @@ function renderNode(node: RichNode, index: number): ReactNode {
   }
 }
 
-export default function RichContent({ value, className = '' }: { value: string; className?: string }) {
+export default function RichContent({ value, className = '', completedLines, onToggle, disabled = false }: { value: string; className?: string; completedLines?: number[]; onToggle?: (index: number) => void; disabled?: boolean }) {
+  if (onToggle) return <div className={`rich-content checklist ${className}`}>
+    {checklistLines(value).map((line, index) => <button type="button" className={`checklist-line ${completedLines?.includes(index) ? 'is-complete' : ''}`} key={index}
+      aria-pressed={completedLines?.includes(index) ?? false} disabled={disabled} onClick={() => onToggle(index)} title="Click to cross out or restore this item">
+      <span className="checklist-text">{line.content?.map(renderNode)}</span>
+    </button>)}
+  </div>;
   return <div className={`rich-content ${className}`}>{richDocument(value).content?.map(renderNode)}</div>;
 }
