@@ -29,7 +29,7 @@ test('versioned migrations enforce RLS, ownership and daily uniqueness', async t
   try {
     await t.test('signed-out role cannot read or write any application table', async () => {
       await as('anon');
-      for (const table of ['projects', 'worksheets', 'work_logs', 'worksheet_items', 'countdowns']) {
+      for (const table of ['projects', 'worksheets', 'work_logs', 'worksheet_items', 'countdowns', 'notes']) {
         await rejects(`select * from public.${table}`);
         await rejects(`insert into public.${table} default values`);
       }
@@ -153,6 +153,22 @@ test('versioned migrations enforce RLS, ownership and daily uniqueness', async t
       await rejects(`select public.import_logbook('${JSON.stringify([make(2, '2026-10-01', 'No account')])}'::jsonb)`, /Sign in/);
       await as('anon');
       await rejects(`select public.import_logbook('[]'::jsonb)`);
+    });
+    await t.test('notes enforce owner-only CRUD, forged-owner rejection and content bounds', async () => {
+      await as('authenticated', alice);
+      const result = await db.query(`insert into notes(user_id,title,stickies,nodes) values ('${alice}','Private note','[{"id":"s","text":"Remember"}]','[]') returning id`);
+      const id = result.rows[0].id;
+      await as('authenticated', bob);
+      assert.equal((await db.query('select * from notes')).rows.length, 0);
+      assert.equal((await db.query(`update notes set title='Forged' where id='${id}' returning id`)).rows.length, 0);
+      assert.equal((await db.query(`delete from notes where id='${id}' returning id`)).rows.length, 0);
+      await rejects(`insert into notes(user_id,title) values ('${alice}','Forged')`);
+      await as('authenticated', alice);
+      await rejects(`update notes set user_id='${bob}' where id='${id}'`);
+      await rejects(`update notes set title=repeat('x',121) where id='${id}'`);
+      await rejects(`update notes set nodes='{}' where id='${id}'`);
+      assert.equal((await db.query(`update notes set content='Changed' where id='${id}' returning id`)).rows.length, 1);
+      assert.equal((await db.query(`delete from notes where id='${id}' returning id`)).rows.length, 1);
     });
   } finally { await db.close(); }
 });

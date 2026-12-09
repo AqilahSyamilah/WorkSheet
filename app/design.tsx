@@ -1,8 +1,9 @@
-type IconName = 'Home' | 'Calendar' | 'Worksheets' | 'Settings' | 'leaf' | 'lock' | 'arrow' | 'logout';
+type IconName = 'Home' | 'Calendar' | 'Worksheets' | 'Settings' | 'Notes' | 'leaf' | 'lock' | 'arrow' | 'logout';
 const paths: Record<IconName, string> = {
   Home: 'M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9',
   Calendar: 'M7 3v4m10-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1ZM8 14h1m6 0h1m-8 3h1',
   Worksheets: 'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 12h7m-7 4h5M3 7v14',
+  Notes: 'M5 3h14v18H5V3ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 4h6m-6 4h4',
   Settings: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6',
   leaf: 'M5 19c8 0 14-5 14-14C10 5 5 10 5 19Zm0 0L15 9',
   lock: 'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5V10Zm7 5v2',

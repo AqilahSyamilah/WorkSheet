@@ -6,7 +6,7 @@ const user = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated',
 // A time-independent fixture session lets browser tests cross calendar midnight
 // without testing GoTrue token refresh against a different server wall clock.
 const jwt = `${Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')}.${Buffer.from(JSON.stringify({ sub: user.id, aud: 'authenticated', role: 'authenticated', exp: 4102444800, iat: Math.floor(Date.now() / 1000) })).toString('base64url')}.test-signature`;
-const tables = { projects: [], worksheets: [], work_logs: [], worksheet_items: [], countdowns: [] };
+const tables = { projects: [], worksheets: [], work_logs: [], worksheet_items: [], countdowns: [], notes: [] };
 let failNext = false;
 let missingImport = false;
 
@@ -74,6 +74,10 @@ createServer(async (request, response) => {
   const matches = row => [...url.searchParams].every(([key, value]) => value.startsWith('eq.') ? String(row[key]) === value.slice(3) : value.startsWith('in.(') ? value.slice(4, -1).split(',').includes(String(row[key])) : true);
   let result;
   if (request.method === 'POST') {
+    if (table === 'notes') {
+      const existing = tables.notes.find(row => row.id === data.id && row.user_id === user.id);
+      if (existing) { Object.assign(existing, data); return send(existing, 201); }
+    }
     const duplicate = table === 'worksheets' && tables.worksheets.find(s => s.user_id === data.user_id && s.work_date === data.work_date);
     if (duplicate) result = [];
     else { const row = { id: randomUUID(), created_at: new Date().toISOString(), ...data }; tables[table].push(row); result = [row]; }

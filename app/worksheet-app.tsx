@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import NavigationFeedback from './navigation-feedback';
 import Countdowns from './countdowns';
+import Notes from './notes';
 import PriorityReminder from './priority-reminder';
 import LogbookImporter from './logbook-importer';
 import RichTextEditor from './rich-text-editor';
@@ -17,16 +18,17 @@ import { getSupabaseBrowserClient } from '@/lib/supabase';
 import { dateLabel, monday, monthDays, shift, shiftMonth, today, timeGreeting, greetingName } from '@/lib/dates';
 import { emptyRecords, palette, projectShares, searchWorksheets, type Entry, type Project, type Records, type Worksheet } from '@/lib/model';
 
-type View = 'Home' | 'Calendar' | 'Worksheets' | 'Settings';
+type View = 'Home' | 'Calendar' | 'Worksheets' | 'Notes' | 'Settings';
 type Mode = 'Month' | 'Week' | 'Day';
-const paths = { Home: '/', Calendar: '/calendar', Worksheets: '/worksheets', Settings: '/settings' };
+const paths = { Home: '/', Calendar: '/calendar', Worksheets: '/worksheets', Notes: '/notes', Settings: '/settings' };
 const introductions = {
   Home: 'A little perspective on everything you have been doing.',
   Calendar: 'Find the thread. Revisit a day, a project, or a thought.',
   Worksheets: 'One day at a time. Get it out of your head and keep it here.',
+  Notes: 'A little space to think, connect, and make room for what comes next.',
   Settings: 'Your projects, your preferences, your pace.',
 };
-const sectionNumbers = { Home: '01', Calendar: '02', Worksheets: '03', Settings: '04' };
+const sectionNumbers = { Home: '01', Calendar: '02', Worksheets: '03', Notes: '04', Settings: '05' };
 function displayColor(color?: string | null) {
   return !color || ['#385b70', '#52636b'].includes(color.toLowerCase()) ? '#a64b35' : color;
 }
@@ -35,7 +37,7 @@ export default function WorksheetApp() {
   const pathname = usePathname();
   const requestedDate = useSearchParams().get('date');
   const requestedSection = useSearchParams().get('section');
-  const view: View = pathname === '/calendar' ? 'Calendar' : pathname === '/worksheets' ? 'Worksheets' : pathname === '/settings' ? 'Settings' : 'Home';
+  const view: View = pathname === '/calendar' ? 'Calendar' : pathname === '/worksheets' ? 'Worksheets' : pathname === '/settings' ? 'Settings' : pathname === '/notes' ? 'Notes' : 'Home';
   const routeKey = `${pathname}:${requestedDate || ''}:${requestedSection || ''}`;
   const previousRoute = useRef('');
   const [client] = useState(getSupabaseBrowserClient);
@@ -318,6 +320,7 @@ export default function WorksheetApp() {
           {(['prioritise', 'next_step'] as const).map(kind => <ItemSection key={kind} kind={kind} open={expandedSection === kind} toggle={open => toggleSection(kind, open)} entries={records.worksheet_items.filter(e => e.worksheet_id === sheet?.id && e.kind === kind)} projects={records.projects} busy={busy} save={saveEntry} remove={deleteEntry} />)}
         </>}</div><div inert={!!editor} className={editor ? 'calendar-disabled' : ''}>{calendar(true)}</div></div>
       </>}
+      {view === 'Notes' && <Notes key={user.id} client={client} owner={user.id} />}
       {view === 'Settings' && <><div id="countdowns"><Countdowns view="Settings" key={user.id} client={client} owner={user.id} current={current} selectedDate={date} mode={mode} /></div><form className="card preferences-card" onSubmit={event => { event.preventDefault(); try { localStorage.setItem(`worksheet-preferences:${user.id}`, JSON.stringify({ calendarView: defaultView, period })); setMode(defaultView); setAllTime(period === 'all'); setNotice('Preferences saved for this browser.'); } catch { setError('Preferences could not be saved in this browser.'); } }}><h2>Preferences</h2><div className="filters"><label>Default calendar view<select value={defaultView} onChange={e => setDefaultView(e.target.value as Mode)}>{(['Month', 'Week', 'Day'] as Mode[]).map(value => <option key={value}>{value}</option>)}</select></label><label>Work by project period<select value={period} onChange={e => setPeriod(e.target.value)}><option value="month">Dashboard calendar month</option><option value="all">All time</option></select></label></div><button className="primary">Save preferences</button></form><LogbookImporter key={user.id} projects={records.projects} existingDates={records.worksheets.map(sheet => sheet.work_date)} onImported={() => load(user.id)} /><section className="card registered-projects"><h2>Registered projects</h2><p className="muted">Keep project names and colours here. Updates can also be left unassigned.</p>{records.projects.map(project => <div key={project.id}><div className="row"><button className="project-name" onClick={() => setHistory(project.id)}>{tag(project.id)}</button><small>{new Set(records.work_logs.filter(l => l.project_id === project.id).map(l => l.worksheet_id)).size} days logged</small></div><ProjectEditor project={project} busy={busy} save={async (name, color) => mutate(async () => { const { error: writeError } = await client.from('projects').update({ name: name.trim(), color }).eq('id', project.id).eq('user_id', user.id).select('id').single(); if (writeError) throw writeError; }, 'Project updated.')} /></div>)}{!records.projects.length && <p>No projects yet. Add your first project below.</p>}</section><ProjectEditor busy={busy} save={async (name, color) => mutate(async () => { const { error: writeError } = await client.from('projects').insert({ name: name.trim(), color, user_id: user.id }); if (writeError) throw writeError; }, 'Project added.')} />{history && <section className="card"><h2>{records.projects.find(p => p.id === history)?.name} history</h2>{searchWorksheets(records, '', history, '', '').map(s => summary(s, history))}{!records.work_logs.some(l => l.project_id === history) && <p className="muted">No work updates for this project yet.</p>}</section>}<section className="card account-card"><h2>Your account</h2><p>{user.email}</p><form className="greeting-name-form" onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); const displayName = String(form.get('greetingName') || '').trim(); if (!displayName) return; void mutate(async () => { const { data, error: nameError } = await client.auth.updateUser({ data: { display_name: displayName } }); if (nameError) throw nameError; setUser(data.user); }, 'Greeting name saved.', false); }}><label>Greeting name<input name="greetingName" defaultValue={name} maxLength={60} required autoComplete="given-name" placeholder="For example, Aqilah" /></label><button disabled={busy}>Save name</button></form><p className="muted">Calendar defaults use Asia/Kuala_Lumpur. Only your account can access your records.</p></section></>}
     </>}</main><footer><span><Icon name="leaf" /> A little more remembered.</span><span>Worksheet · Asia/Kuala_Lumpur</span></footer></div></div>;
 }
